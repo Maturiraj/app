@@ -20,13 +20,16 @@ def violations(manifest, module, paths):
     ownership, prefixes = map_owners(manifest), map_prefixes(manifest)
     if module not in ownership:
         raise ValueError(f"Unknown module: {module}")
-    local = manifest["owners"][module]["localOnly"]
+    desc = manifest["owners"][module]
+    local = desc["localOnly"]
+    # A module without app files (agent-ops) may hold any path nobody else owns.
+    standalone = not (desc["identityPaths"] or desc["mappings"] or desc["prefixes"])
     result = []
     for path in paths:
         if path in local or any(path == h or (h.endswith("/") and path.startswith(h)) for h in HOUSEKEEPING):
             continue
         owner = find_owner(path, ownership, prefixes)
-        if owner != module:
+        if owner != module and not (standalone and owner is None):
             result.append((path, owner))
     return result
 
