@@ -59,6 +59,7 @@ const buildCSP = (allowEval) => [
 
 // Non-CSP security headers (applied to every route).
 const securityHeaders = [
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
@@ -71,6 +72,7 @@ const nextConfig = {
     GAME_MODE_ENABLED: process.env.GAME_MODE_ENABLED || '',
     AI_ENDPOINTS_ENABLED: process.env.AI_ENDPOINTS_ENABLED || '',
     PARENT_PORTAL_ENABLED: process.env.PARENT_PORTAL_ENABLED || '',
+    PARENT_LINKING_V2_ENABLED: process.env.PARENT_LINKING_V2_ENABLED || '',
   },
 
   // @supabase/ssr uses Web Locks API for token refresh serialization.

@@ -5,7 +5,6 @@ import AnalyticsInitializer from "./components/AnalyticsInitializer";
 import ServiceWorkerRegistrar from "./components/ServiceWorkerRegistrar";
 import { AuthProvider } from "@/lib/hooks/useAuth";
 import Nav from "@/components/layout/Nav";
-import { createClient } from "@/lib/supabase/server";
 import {
   isAiEndpointsEnabled,
   isGameModeEnabled,
@@ -34,26 +33,12 @@ export const viewport = {
   themeColor: '#0F0605',
 };
 
-async function getParentWorkspaceUserId() {
-  const allowedEmail = process.env.DEV_BYPASS_EMAIL;
-  if (!isParentLinkingV2Enabled() || !allowedEmail) return null;
-
-  // Keep this navigation signal aligned with the current /roditelji/* proxy guard.
-  try {
-    const supabase = await createClient();
-    const { data: { user }, error } = await supabase.auth.getUser();
-    return !error && user?.email === allowedEmail ? user.id : null;
-  } catch {
-    return null;
-  }
-}
-
-export default async function RootLayout({ children }) {
+export default function RootLayout({ children }) {
   const navigationFlags = {
     ai: isAiEndpointsEnabled(),
     game: isGameModeEnabled(),
     parent: isParentPortalEnabled(),
-    parentWorkspaceUserId: await getParentWorkspaceUserId(),
+    parentLinking: isParentLinkingV2Enabled(),
   };
 
   return (

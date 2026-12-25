@@ -47,11 +47,13 @@
     "supabase/migrations/20260922000001_sim_progress_attempt_id.sql",
     "supabase/migrations/20260922010000_sim_progress_rls_insert_only.sql",
     "supabase/migrations/20261119163143_admin_overview_metrics.sql",
-    "supabase/migrations/20261119164003_admin_operations.sql"
+    "supabase/migrations/20261119164003_admin_operations.sql",
+    "supabase/migrations/20261225000000_family_accounts.sql",
+    "supabase/migrations/20261225010000_audit_hardening.sql"
   ],
   "modules": {
     "administracija": {
-      "baseCommit": "efd1f9f9848d7741eaa8cda2f1c09e08d9379208",
+      "baseCommit": "204bdbbb28fb46bdbc568bbe2f017bce0960ee66",
       "pathCommits": {},
       "deleted": []
     },
@@ -61,7 +63,7 @@
       "deleted": []
     },
     "ai-agenti": {
-      "baseCommit": "3c173d72856ade6130f4486410dfd851f2791505",
+      "baseCommit": "0453355573053389152594c871829f6bae53b128",
       "pathCommits": {},
       "deleted": []
     },
@@ -108,7 +110,7 @@
       "deleted": []
     },
     "ispiti": {
-      "baseCommit": "aab773f711388dd622a4a03d9514ac6ac474c3e3",
+      "baseCommit": "e735c637d8cd6dada9434004d1ba1ff59903b1ea",
       "pathCommits": {},
       "deleted": []
     },
@@ -123,7 +125,7 @@
       "deleted": []
     },
     "medicinar": {
-      "baseCommit": "3f71ecde16bf0231d3351c2f0200d45c5a875b7f",
+      "baseCommit": "a57f30f8582fc265c3f7e8249525bc496f1c38d5",
       "pathCommits": {},
       "deleted": []
     },
@@ -143,22 +145,22 @@
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "afed12564bdba49b0c6e422b9d0b4413496ba35f",
+      "baseCommit": "bfd40c785f022de6c9dcdc782784ce1659beeee8",
       "pathCommits": {},
       "deleted": []
     },
     "prijemni": {
-      "baseCommit": "33f230205fb2ba82a538694ed09238e9e672c989",
+      "baseCommit": "9bff4bcfb682620dcedc2cd793e9b9f752fccc48",
       "pathCommits": {},
       "deleted": []
     },
     "racuni": {
-      "baseCommit": "8a4a3abab8c6d400e08638e3d1931ab3a84f7e41",
+      "baseCommit": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
       "pathCommits": {},
       "deleted": []
     },
     "roditelji": {
-      "baseCommit": "a9d5881330c376a579948ca0906ab0e8e84ba5d1",
+      "baseCommit": "d665467a7ff3cc51460218e9a89973d612548fb4",
       "pathCommits": {},
       "deleted": []
     },
@@ -168,12 +170,12 @@
       "deleted": []
     },
     "server": {
-      "baseCommit": "938307826c0733a358bc7dd252bcb8b0e38a28e4",
+      "baseCommit": "19c01a7f2601ba80d92c963e753a1033140bf7b4",
       "pathCommits": {},
       "deleted": []
     },
     "skripte": {
-      "baseCommit": "1c15156fa0ebadb9070896d13e9b1797ee182e24",
+      "baseCommit": "8acd9121c0df21fc71c8d79bf7be2bfefa574498",
       "pathCommits": {},
       "deleted": []
     },
