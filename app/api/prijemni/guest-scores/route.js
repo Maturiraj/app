@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getGuestSid } from '@/lib/prijemni/guestSessionServer'
 
+function serverError(error) {
+  console.error('[guest-scores]', error.message)
+  return NextResponse.json({ error: 'Spremanje trenutačno nije uspjelo.' }, { status: 500 })
+}
+
 // Guest (nelogirani) perzistencija prijemni rezultata. session_id se ISKLJUČIVO
 // veže iz httpOnly cookieja (nikad iz body-ja), pa gost ne može čitati/mijenjati
 // tuđe redove. Svi upiti su scoped na `session_id = sid AND user_id IS NULL`.
@@ -24,7 +29,7 @@ export async function GET() {
     .eq('session_id', sid)
     .is('user_id', null)
     .maybeSingle()
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return serverError(error)
   return NextResponse.json({ data: data ?? null })
 }
 
@@ -46,7 +51,7 @@ export async function POST(request) {
     ? await db.from('user_prijemni_scores').update(payload).eq('id', existing.id).select().single()
     : await db.from('user_prijemni_scores').insert(payload).select().single()
 
-  if (res.error) return NextResponse.json({ error: res.error.message }, { status: 500 })
+  if (res.error) return serverError(res.error)
   return NextResponse.json({ data: res.data })
 }
 
@@ -59,6 +64,6 @@ export async function DELETE() {
     .delete()
     .eq('session_id', sid)
     .is('user_id', null)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return serverError(error)
   return NextResponse.json({ ok: true })
 }

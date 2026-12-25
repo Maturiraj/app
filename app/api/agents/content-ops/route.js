@@ -38,7 +38,7 @@ export async function POST(request) {
     return NextResponse.json(result)
   } catch (error) {
     console.error('ContentOps error:', error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ error: 'Zahtjev nije uspio. Pokušaj ponovno.', code: 'AGENT_ERROR' }, { status: 500 })
   }
 }
 

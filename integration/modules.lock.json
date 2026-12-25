@@ -47,17 +47,23 @@
     "supabase/migrations/20260922000001_sim_progress_attempt_id.sql",
     "supabase/migrations/20260922010000_sim_progress_rls_insert_only.sql",
     "supabase/migrations/20261119163143_admin_overview_metrics.sql",
-    "supabase/migrations/20261119164003_admin_operations.sql"
+    "supabase/migrations/20261119164003_admin_operations.sql",
+    "supabase/migrations/20261225000000_family_accounts.sql",
+    "supabase/migrations/20261225010000_audit_hardening.sql"
   ],
   "modules": {
     "administracija": {
       "baseCommit": "1282560238faff8bb5a1d460b63c45dbcf357075",
       "pathCommits": {
+        "app/admin-pragovi/page.js": "d5a641dc0bfb2c69bfc1a7c7385f98fb63a53e35",
         "app/admin/AdminOverview.module.css": "e89e05a3db721ddf275648a93b78ec01474b0800",
         "app/admin/Workspace.jsx": "e89e05a3db721ddf275648a93b78ec01474b0800",
         "app/admin/actions.js": "e89e05a3db721ddf275648a93b78ec01474b0800",
+        "app/admin/layout.js": "d5a641dc0bfb2c69bfc1a7c7385f98fb63a53e35",
         "app/admin/loading.jsx": "e89e05a3db721ddf275648a93b78ec01474b0800",
-        "app/admin/page.jsx": "e89e05a3db721ddf275648a93b78ec01474b0800"
+        "app/admin/page.jsx": "e89e05a3db721ddf275648a93b78ec01474b0800",
+        "app/api/admin/ab/conclude/route.ts": "d5a641dc0bfb2c69bfc1a7c7385f98fb63a53e35",
+        "app/api/admin/scrape/route.js": "d5a641dc0bfb2c69bfc1a7c7385f98fb63a53e35"
       },
       "deleted": []
     },
@@ -68,7 +74,20 @@
     },
     "ai-agenti": {
       "baseCommit": "da06003b5215ea6dcac56615e2ea97318e33e8da",
-      "pathCommits": {},
+      "pathCommits": {
+        "app/api/agents/content-ops/route.js": "0453355573053389152594c871829f6bae53b128",
+        "app/api/agents/diagnostic/route.js": "0453355573053389152594c871829f6bae53b128",
+        "app/api/agents/essay/route.js": "0453355573053389152594c871829f6bae53b128",
+        "app/api/agents/mentor/route.js": "0453355573053389152594c871829f6bae53b128",
+        "app/api/agents/orchestrator/route.js": "0453355573053389152594c871829f6bae53b128",
+        "app/api/agents/planner/route.js": "0453355573053389152594c871829f6bae53b128",
+        "app/api/agents/support/route.js": "0453355573053389152594c871829f6bae53b128",
+        "app/api/agents/tutor/route.js": "0453355573053389152594c871829f6bae53b128",
+        "lib/agent-core/capabilityGate.js": "0453355573053389152594c871829f6bae53b128",
+        "lib/agent-core/runAgent.js": "0453355573053389152594c871829f6bae53b128",
+        "lib/agent-core/validation.js": "0453355573053389152594c871829f6bae53b128",
+        "lib/agents/tutorAgent.js": "0453355573053389152594c871829f6bae53b128"
+      },
       "deleted": []
     },
     "ai-profesor": {
@@ -79,12 +98,19 @@
     "app": {
       "baseCommit": "0d2bb0d3be7b37f99e18130b8d4906dbda3b8e5f",
       "pathCommits": {
+        "__tests__/app/audit-hardening.test.js": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
+        "__tests__/app/family-accounts.test.js": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
+        "__tests__/app/family-login.test.js": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
+        "__tests__/app/navigation-family.test.js": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
         "app/components/AnalyticsInitializer.jsx": "c3c95f04fdd6653cde05b5f82acb44f7e861d5b1",
-        "app/layout.jsx": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
-        "components/layout/Nav.jsx": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
+        "app/layout.jsx": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
+        "components/layout/Nav.jsx": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
         "components/layout/Nav.module.css": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
         "components/layout/NavUserChip.jsx": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
-        "components/layout/navigation.js": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c"
+        "components/layout/navigation.js": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
+        "lib/config/featureFlags.js": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
+        "next.config.mjs": "ef472e4b4d9d8e97886b265a46dcd145b38d0054",
+        "proxy.js": "ef472e4b4d9d8e97886b265a46dcd145b38d0054"
       },
       "deleted": []
     },
@@ -118,8 +144,10 @@
       "pathCommits": {
         "app/api/sim/[subject]/exam/[examKey]/route.js": "1374693a1c0a92488e0c9684b347d6b62c674e92",
         "app/api/sim/[subject]/grade/route.js": "1374693a1c0a92488e0c9684b347d6b62c674e92",
+        "app/discere/hrvatski/simulator/PlanGate.jsx": "7f80f841b5e5d475ee691205de9a8b24ac36a755",
         "app/discere/hrvatski/simulator/data/distraktoriData.js": "da827e9a9fddd625234f18a37ef5dda3234922aa",
         "app/discere/hrvatski/simulator/data/exams/exam2025.js": "da827e9a9fddd625234f18a37ef5dda3234922aa",
+        "app/test-sim/page.tsx": "7f80f841b5e5d475ee691205de9a8b24ac36a755",
         "components/discere/common/ExamReview.jsx": "1374693a1c0a92488e0c9684b347d6b62c674e92",
         "components/discere/common/ExamShell.jsx": "1374693a1c0a92488e0c9684b347d6b62c674e92",
         "components/discere/common/GenericSubjectApp.jsx": "1374693a1c0a92488e0c9684b347d6b62c674e92",
@@ -142,7 +170,10 @@
     },
     "medicinar": {
       "baseCommit": "0f15f3986c12eca6b79145293fba7ff697809170",
-      "pathCommits": {},
+      "pathCommits": {
+        "app/api/medicinar/briefing/generate/route.js": "a57f30f8582fc265c3f7e8249525bc496f1c38d5",
+        "app/medicinar/[studijId]/page.js": "a57f30f8582fc265c3f7e8249525bc496f1c38d5"
+      },
       "deleted": []
     },
     "naslovnica": {
@@ -165,24 +196,66 @@
     "pretplate": {
       "baseCommit": "61b6531e38d3a8ebbecfaabc809f27a3ff864ed4",
       "pathCommits": {
-        "lib/billing/subscriptions.js": "aacc4e63d1c282fab97b1dd680d8de2361e4e9f1",
+        "app/api/checkout/route.js": "2a9e78aa6d630f5746b6dfd1f1fab394ee3bef2d",
+        "app/api/stripe/portal/route.js": "2a9e78aa6d630f5746b6dfd1f1fab394ee3bef2d",
+        "lib/billing/subscriptions.js": "2a9e78aa6d630f5746b6dfd1f1fab394ee3bef2d",
         "lib/entitlements.js": "aacc4e63d1c282fab97b1dd680d8de2361e4e9f1"
       },
       "deleted": []
     },
     "prijemni": {
       "baseCommit": "8220ce32ecec3c16bc4f16c48150bc8f86f1cb81",
-      "pathCommits": {},
+      "pathCommits": {
+        "app/api/prijemni/guest-push/route.js": "9bff4bcfb682620dcedc2cd793e9b9f752fccc48",
+        "app/api/prijemni/guest-scores/route.js": "9bff4bcfb682620dcedc2cd793e9b9f752fccc48",
+        "app/prijemni/page.js": "9bff4bcfb682620dcedc2cd793e9b9f752fccc48"
+      },
       "deleted": []
     },
     "racuni": {
       "baseCommit": "eb2a381fa3ed02f6195d3e0f9b66fd394c98368f",
-      "pathCommits": {},
+      "pathCommits": {
+        "app/api/account/role/route.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/api/family/invites/respond/route.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/api/family/invites/route.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/api/family/route.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/api/session/route.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/auth/callback/route.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/auth/nastavi/route.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/auth/page.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/obitelj/page.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/obitelj/poziv/[token]/page.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/odabir-uloge/page.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/prijava/page.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "app/racun/page.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "components/auth/ProviderIcon.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "components/obitelj/FamilyManager.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "components/obitelj/InviteResponse.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "components/obitelj/LinkedLogins.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "components/obitelj/RolePicker.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "components/obitelj/ui.jsx": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/auth/devBypass.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/auth/postLogin.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/auth/providers.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/auth/redirects.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/family/api.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/family/client.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/family/familyTier.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+        "lib/hooks/useAuth.js": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0"
+      },
       "deleted": []
     },
     "roditelji": {
       "baseCommit": "f1cec48b7f7f78fcc53dfed463d9dcf95ddb3169",
-      "pathCommits": {},
+      "pathCommits": {
+        "__tests__/security/parent-consent-v2.test.js": "d665467a7ff3cc51460218e9a89973d612548fb4",
+        "app/api/parent/child-dashboard/[childId]/route.js": "d665467a7ff3cc51460218e9a89973d612548fb4",
+        "app/roditelji/(app)/postavke/page.jsx": "d665467a7ff3cc51460218e9a89973d612548fb4",
+        "app/roditelji/(app)/povezi/page.jsx": "d665467a7ff3cc51460218e9a89973d612548fb4",
+        "app/roditelji/page.jsx": "d665467a7ff3cc51460218e9a89973d612548fb4",
+        "components/roditelji/shell/ParentShell.jsx": "d665467a7ff3cc51460218e9a89973d612548fb4",
+        "lib/roditelji/useParentData.js": "d665467a7ff3cc51460218e9a89973d612548fb4"
+      },
       "deleted": []
     },
     "sadrzaj": {
@@ -198,10 +271,22 @@
     "server": {
       "baseCommit": "279d39f60e042b52ca6b5a7d6aa102088b8cef96",
       "pathCommits": {
+        "app/api/analytics/paywall-event/route.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "app/api/cron/medicinar/archive-expired-targets/route.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "app/api/cron/medicinar/weekly-briefings/route.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "app/api/email/unsubscribe/route.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "app/api/quick-message/route.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "lib/email/familyInvite.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "lib/email/unsubscribeToken.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "lib/supabase/admin.js": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "supabase/config.toml": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "supabase/functions/weekly-reminder/index.ts": "2f9ba61c19533184e74342066604b8c4c5509344",
         "supabase/migrations/20260922000000_sim_progress_attempt_id.sql": "7bddac8bce3458bf7c1d7a8370230c9f7e95e18c",
         "supabase/migrations/20260922000001_sim_progress_attempt_id.sql": "7bddac8bce3458bf7c1d7a8370230c9f7e95e18c",
         "supabase/migrations/20261119163143_admin_overview_metrics.sql": "6c1c14497739e510e135a636445657546cd3ff65",
-        "supabase/migrations/20261119164003_admin_operations.sql": "4c61359cf7dcc8bd2e6989e165df11be2af8f173"
+        "supabase/migrations/20261119164003_admin_operations.sql": "4c61359cf7dcc8bd2e6989e165df11be2af8f173",
+        "supabase/migrations/20261225000000_family_accounts.sql": "2f9ba61c19533184e74342066604b8c4c5509344",
+        "supabase/migrations/20261225010000_audit_hardening.sql": "2f9ba61c19533184e74342066604b8c4c5509344"
       },
       "deleted": [
         "supabase/migrations/20260922000000_sim_progress_attempt_id.sql"
@@ -215,7 +300,8 @@
         "app/skripte/data/eng/visa/poglavlje17.js": "a4aa056441533a6df3f4367be569a70dfb34f13a",
         "app/skripte/data/hrv-components/poglavlje28.jsx": "a4aa056441533a6df3f4367be569a70dfb34f13a",
         "app/skripte/data/index.js": "831590857b83da8c9806a691f215d9d128812cad",
-        "app/skripte/wiewers/kem/KemijaViewer.jsx": "831590857b83da8c9806a691f215d9d128812cad"
+        "app/skripte/wiewers/kem/KemijaViewer.jsx": "831590857b83da8c9806a691f215d9d128812cad",
+        "components/MatChapterViewer.jsx": "744912ff3a3098919a5399791901fa0a313fcff9"
       },
       "deleted": [
         "app/skripte/data/index.js"

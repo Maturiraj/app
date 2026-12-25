@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import Anthropic from '@anthropic-ai/sdk'
 import { reserveUsage, completeUsage, markUsageUncertain, releaseUsage } from '@/lib/ai-usage/ledger'
 import { isAiEndpointsEnabled } from '@/lib/config/featureFlags'
+import { getUserTier } from '@/lib/billing/subscriptions'
 
 let anthropic
 
@@ -37,9 +38,9 @@ export async function POST(request) {
 
   const supabase = createAdminClient()
 
-  // Cron bypass: service role key + X-User-Id header
+  // Cron: CRON_SECRET + X-User-Id (service-role ključ se ne šalje mrežom)
   let userId
-  const isCronCall = token === process.env.SUPABASE_SERVICE_ROLE_KEY
+  const isCronCall = !!process.env.CRON_SECRET && token === process.env.CRON_SECRET
   if (isCronCall) {
     userId = request.headers.get('x-user-id')
     if (!userId) return NextResponse.json({ error: 'Missing X-User-Id' }, { status: 400 })
@@ -51,7 +52,8 @@ export async function POST(request) {
 
   // Pro check
   const { data: profile } = await supabase.from('profiles').select('plan_type').eq('id', userId).single()
-  if (profile?.plan_type !== 'pro') {
+  // Vlastiti Pro ili Pro preko obiteljskog računa.
+  if (profile?.plan_type !== 'pro' && (await getUserTier(userId)) !== 'pro') {
     return NextResponse.json({ error: 'Pro required' }, { status: 403 })
   }
 

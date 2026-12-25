@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isParentLinkingV2Enabled } from '@/lib/config/featureFlags'
+import { getEffectiveTier } from '@/lib/billing/getEffectiveTier'
+import { mergeFamilyTier } from '@/lib/family/familyTier'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -77,7 +79,7 @@ export async function GET(_request, { params } = {}) {
   const [profileRes, targetsRes, progressRes, simRes, activityRes] = await Promise.all([
     admin
       .from('profiles')
-      .select('id, email, plan_type')
+      .select('id, email, plan_type, pro_expires_at')
       .eq('id', childId)
       .maybeSingle(),
     admin
@@ -111,6 +113,7 @@ export async function GET(_request, { params } = {}) {
   }
 
   const profile = profileRes.data
+  const { data: familyPlan } = await admin.rpc('family_plan_for_user', { p_user_id: childId })
   const targets = targetsRes.data || []
   const progress = progressRes.data || []
   const simAttempts = simRes.data || []
@@ -193,7 +196,7 @@ export async function GET(_request, { params } = {}) {
       id: childId,
       email: profile?.email || link.child_email,
       name: link.child_name,
-      plan: profile?.plan_type || 'free',
+      plan: mergeFamilyTier(getEffectiveTier(profile), familyPlan),
     },
     targets: enrichedTargets,
     progress,

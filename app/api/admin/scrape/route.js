@@ -61,6 +61,11 @@ export async function POST(request) {
   const body = await request.json().catch(() => ({}))
   const source = typeof body?.source === 'string' ? body.source : 'azvo_upisi'
 
+  // Vrijednost ulazi u URL koji zovemo sa service-role ključem.
+  if (!/^[a-z0-9_-]{1,40}$/.test(source)) {
+    return NextResponse.json({ error: 'Neispravan izvor.' }, { status: 400 })
+  }
+
   try {
     // Invoke the deployed Edge Function
     const fnUrl = `${supabaseUrl}/functions/v1/scrape-${source}`

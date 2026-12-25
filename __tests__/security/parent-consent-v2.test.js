@@ -324,14 +324,15 @@ describe('Parent consent V2 SQL contract', () => {
 })
 
 describe('Parent linking UI containment', () => {
-  it('uses the invitation API and never looks up or links a child directly', () => {
-    const source = readSource('app/roditelji/(app)/povezi/page.jsx')
+  it('links only through the family API and never looks up or links a child directly', () => {
+    const page = readSource('app/roditelji/(app)/povezi/page.jsx')
+    const manager = readSource('components/obitelj/FamilyManager.jsx')
 
-    expect(source).toContain("fetch('/api/parent/children'")
-    expect(source).not.toContain(".from('profiles')")
-    expect(source).not.toContain(".from('parent_children')")
-    expect(source).not.toContain("status:      childId ? 'linked'")
-    expect(source).toContain('Poziv je poslan!')
-    expect(source).toContain('Čeka se prihvaćanje djeteta')
+    expect(page).toContain('<FamilyManager')
+    expect(manager).toContain("familyFetch('/api/family/invites', { method: 'POST',")
+    for (const source of [page, manager]) {
+      expect(source).not.toContain('.from(')
+      expect(source).not.toContain('supabase')
+    }
   })
 })

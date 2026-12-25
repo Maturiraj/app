@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getGuestSid } from '@/lib/prijemni/guestSessionServer'
 
+function serverError(error) {
+  console.error('[guest-push]', error.message)
+  return NextResponse.json({ error: 'Spremanje trenutačno nije uspjelo.' }, { status: 500 })
+}
+
 // Guest (nelogirani) push pretplate. session_id se veže iz httpOnly cookieja.
 // Autentificirani korisnici NE koriste ovu rutu (idu preko RLS-a s user_id).
 
@@ -22,7 +27,7 @@ export async function POST(request) {
     studij_ids: Array.isArray(b.studij_ids) ? b.studij_ids : [],
     active: true,
   }, { onConflict: 'endpoint' })
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return serverError(error)
   return NextResponse.json({ ok: true })
 }
 
@@ -35,7 +40,7 @@ export async function PATCH(request) {
     .update({ studij_ids: Array.isArray(b.studij_ids) ? b.studij_ids : [], updated_at: new Date().toISOString() })
     .eq('endpoint', b.endpoint)
     .eq('session_id', sid)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return serverError(error)
   return NextResponse.json({ ok: true })
 }
 
@@ -48,6 +53,6 @@ export async function DELETE(request) {
     .delete()
     .eq('endpoint', b.endpoint)
     .eq('session_id', sid)
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) return serverError(error)
   return NextResponse.json({ ok: true })
 }
