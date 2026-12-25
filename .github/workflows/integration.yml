@@ -33,7 +33,7 @@ jobs:
       - name: Testovi alata
         run: |
           python -B -m unittest discover -s scripts/integration
-          node --test scripts/integration/sastavi.node.mjs
+          node --test scripts/integration/sastavi.node.mjs scripts/integration/agenti.node.mjs
       - name: Aplikacija odgovara zaključanim modulima
         run: node scripts/integration/sastavi.mjs --provjeri
       - run: npm ci

@@ -1,0 +1,22 @@
+# Pretraživanje (ripgrep i Claude Code Grep) preskače sadržaj i arhivu, a ne kod.
+# Za rad na sadržaju: rg --no-ignore <uzorak> <putanja>
+package-lock.json
+pnpm-lock.yaml
+*.svg
+
+# Arhiva i stare kopije
+/agents/
+_backup_before_refactor/
+*.bak*
+/scripts/.*/
+
+# Tekst skripti
+/app/skripte/data/hrv-components/
+/app/skripte/data/*/
+
+# Ispiti i generirana objašnjenja
+/content/
+/lib/engleski-simulator/exams.js
+/app/discere/*/simulator/data/
+/lib/data/*/secrets/
+/public/engleski-simulator/exam-context.json

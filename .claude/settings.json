@@ -3,6 +3,8 @@
     "allow": [
       "Bash(npm run sastavi *)",
       "Bash(npm run provjera *)",
+      "Bash(npm run stanje *)",
+      "Bash(npm run potrosnja *)",
       "Bash(node scripts/integration/provjera.mjs *)",
       "Bash(npm run security:secrets)",
       "Bash(git status *)",
