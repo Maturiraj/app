@@ -1,6 +1,7 @@
 // proxy.js  <- ide u ROOT projekta (uz next.config.js)
 // (Next.js nova konvencija — zamjenjuje middleware.js. Logika preuzeta iz middleware.js.)
 
+import { isDevBypass as matchesDevBypass } from '@/lib/auth/devBypass'
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import { getEffectiveTier, isPaidTier, isProTier } from '@/lib/billing/getEffectiveTier'
@@ -68,8 +69,7 @@ export async function proxy(request) {
   // Dev bypass — owner email zaobilazi SAMO paid gate, nikad Pro rute.
   // Pro rute moraju ostati usklađene sa serverskim guardom (requirePro → getUserTier),
   // koji bypass ne poznaje; inače se stranica otvori, a njezini AI pozivi vraćaju 403.
-  const isDevBypass = !!process.env.DEV_BYPASS_EMAIL && !!user?.email
-    && user.email === process.env.DEV_BYPASS_EMAIL
+  const isDevBypass = matchesDevBypass(user?.email, process.env.DEV_BYPASS_EMAIL)
 
   // Tier se čita najviše jednom po zahtjevu (isti helper kao useAuth i requirePro).
   let effectiveTier = null

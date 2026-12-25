@@ -35,7 +35,7 @@ export async function GET(request) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+          'Authorization': `Bearer ${cronSecret}`,
           'X-User-Id': user.id,
         },
         body: JSON.stringify({ studij_id: primaryTarget.studij_id }),

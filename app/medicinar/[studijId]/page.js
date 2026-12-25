@@ -13,6 +13,7 @@ import MedicinarTour from '@/components/medicinar/MedicinarTour'
 import { getUserPlan } from '@/lib/supabase/pricing'
 import MedicinarSkeleton from '@/components/medicinar/MedicinarSkeleton'
 import SkeletonNav from '@/components/ui/SkeletonNav'
+import { isDevBypass as matchesDevBypass } from '@/lib/auth/devBypass'
 
 export default function MedicinarDashboard() {
   const params = useParams()
@@ -121,7 +122,7 @@ export default function MedicinarDashboard() {
 
   const { studij, progress, leaderboard, briefing, plan } = state
   const fakColor = studij.color
-  const isPro = plan === 'pro' || state._userEmail === process.env.NEXT_PUBLIC_DEV_BYPASS_EMAIL
+  const isPro = plan === 'pro' || matchesDevBypass(state._userEmail)
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', position: 'relative', overflow: 'hidden' }}>

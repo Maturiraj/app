@@ -34,7 +34,8 @@ export default function MatChapterViewer({ chapterId, htmlContent, onNavigate, o
   // postMessage bridge: iframe → parent
   useEffect(() => {
     const handler = async (e) => {
-      if (!e.data?.type) return
+      // Samo poruke iz vlastitog iframea poglavlja.
+      if (e.source !== iframeRef.current?.contentWindow || !e.data?.type) return
 
       switch (e.data.type) {
         case 'maturiraj:navigateChapter': {
@@ -48,7 +49,7 @@ export default function MatChapterViewer({ chapterId, htmlContent, onNavigate, o
         }
         case 'maturiraj:navigateUrl': {
           const url = e.data.url
-          if (url) router.push(url)
+          if (typeof url === 'string' && /^\/(?![/\\])/.test(url)) router.push(url)
           break
         }
         case 'maturiraj:saveProgress': {

@@ -37,9 +37,9 @@ export async function POST(request) {
 
   const supabase = createAdminClient()
 
-  // Cron bypass: service role key + X-User-Id header
+  // Cron: CRON_SECRET + X-User-Id (service-role ključ se ne šalje mrežom)
   let userId
-  const isCronCall = token === process.env.SUPABASE_SERVICE_ROLE_KEY
+  const isCronCall = !!process.env.CRON_SECRET && token === process.env.CRON_SECRET
   if (isCronCall) {
     userId = request.headers.get('x-user-id')
     if (!userId) return NextResponse.json({ error: 'Missing X-User-Id' }, { status: 400 })

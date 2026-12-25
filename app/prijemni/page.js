@@ -19,6 +19,7 @@ import PrijemniListSkeleton from '@/components/prijemni/skeletons/PrijemniListSk
 import PrijemniStudijiSkeleton from '@/components/prijemni/skeletons/PrijemniStudijiSkeleton'
 import PrijemniDetailSkeleton from '@/components/prijemni/skeletons/PrijemniDetailSkeleton'
 import SkeletonNav from '@/components/ui/SkeletonNav'
+import { isDevBypass as matchesDevBypass } from '@/lib/auth/devBypass'
 
 /* ───────────────────────── ANALYTICS ───────────────────────── */
 const SESSION_ID = typeof crypto !== 'undefined'
@@ -65,7 +66,7 @@ function LoadingScreen() {
 export default function Prijemni() {
   usePageTracking('prijemni')
   const { user, isPro, isPaid, loading: authLoading } = useAuth()
-  const isDevBypass = user?.email === process.env.NEXT_PUBLIC_DEV_BYPASS_EMAIL
+  const isDevBypass = matchesDevBypass(user?.email)
   const proStatus = authLoading ? 'loading'
     : !user ? 'no-session'
     : (isPro || isPaid || isDevBypass) ? 'allowed'
