@@ -51,14 +51,8 @@
   ],
   "modules": {
     "administracija": {
-      "baseCommit": "1282560238faff8bb5a1d460b63c45dbcf357075",
-      "pathCommits": {
-        "app/admin/AdminOverview.module.css": "e89e05a3db721ddf275648a93b78ec01474b0800",
-        "app/admin/Workspace.jsx": "e89e05a3db721ddf275648a93b78ec01474b0800",
-        "app/admin/actions.js": "e89e05a3db721ddf275648a93b78ec01474b0800",
-        "app/admin/loading.jsx": "e89e05a3db721ddf275648a93b78ec01474b0800",
-        "app/admin/page.jsx": "e89e05a3db721ddf275648a93b78ec01474b0800"
-      },
+      "baseCommit": "efd1f9f9848d7741eaa8cda2f1c09e08d9379208",
+      "pathCommits": {},
       "deleted": []
     },
     "agent-ops": {
@@ -67,12 +61,12 @@
       "deleted": []
     },
     "ai-agenti": {
-      "baseCommit": "da06003b5215ea6dcac56615e2ea97318e33e8da",
+      "baseCommit": "3c173d72856ade6130f4486410dfd851f2791505",
       "pathCommits": {},
       "deleted": []
     },
     "ai-profesor": {
-      "baseCommit": "06460d4d8c75331b6787add049884ce43a74df09",
+      "baseCommit": "cd0b96fdeeff0f8d724d2e90e6144866812b6cd2",
       "pathCommits": {},
       "deleted": []
     },
@@ -89,148 +83,103 @@
       "deleted": []
     },
     "atlas": {
-      "baseCommit": "7ee95f7db5c34d9f58ab838460dcabdd2b4dd3f2",
+      "baseCommit": "5f1b0250ea75a7bc885d7213ace97c7ed63f4856",
       "pathCommits": {},
       "deleted": []
     },
     "checklist": {
-      "baseCommit": "c4f5c1c56d8ad0403d7d11e8462afc9ab4510905",
+      "baseCommit": "8118cddfc64844b3d476ef4b630ea84b751fefa2",
       "pathCommits": {},
       "deleted": []
     },
     "dashboard": {
-      "baseCommit": "5c57f5a602bb5848ad7de799c49866df1702fd85",
+      "baseCommit": "f855ac0867fa279f5c48640fabf3bbd0f62cccb7",
       "pathCommits": {},
       "deleted": []
     },
     "formule": {
-      "baseCommit": "7c0722c2010001eceed6a448483b1c22f66b45aa",
+      "baseCommit": "34ab26d057f2a2d98f12e4e2ca2651378979a2ab",
       "pathCommits": {},
       "deleted": []
     },
     "game": {
-      "baseCommit": "0be84b6519313757e1404176c132929770b1e238",
+      "baseCommit": "3d3e2c20ba2b24f0dbd30444c0a1409b3901b7cc",
       "pathCommits": {},
       "deleted": []
     },
     "ispiti": {
-      "baseCommit": "5dd41d15ce1593ba742d2f7970b6b006fa06ee9e",
-      "pathCommits": {
-        "__tests__/discere/generic-subject-app.test.jsx": "b613d7cd39c6a1eb6ad47fc1654de9fb336e83a6",
-        "app/api/sim/[subject]/exam/[examKey]/route.js": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "app/api/sim/[subject]/grade/route.js": "b613d7cd39c6a1eb6ad47fc1654de9fb336e83a6",
-        "app/discere/hrvatski/simulator/data/distraktoriData.js": "da827e9a9fddd625234f18a37ef5dda3234922aa",
-        "app/discere/hrvatski/simulator/data/exams/exam2025.js": "da827e9a9fddd625234f18a37ef5dda3234922aa",
-        "components/discere/common/ExamReview.jsx": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "components/discere/common/ExamShell.jsx": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "components/discere/common/GenericSubjectApp.jsx": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "lib/discere/content-loader.js": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "lib/discere/exam-client.js": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "lib/discere/grade-client.js": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "lib/discere/session-store.js": "1374693a1c0a92488e0c9684b347d6b62c674e92",
-        "lib/exam-secrets/free-policy.js": "b613d7cd39c6a1eb6ad47fc1654de9fb336e83a6",
-        "scripts/gen-discere-exams.mjs": "b613d7cd39c6a1eb6ad47fc1654de9fb336e83a6"
-      },
+      "baseCommit": "aab773f711388dd622a4a03d9514ac6ac474c3e3",
+      "pathCommits": {},
       "deleted": []
     },
     "kalkulator": {
-      "baseCommit": "ccf28a52864566507ce53968f7cd6dc06532f149",
+      "baseCommit": "084148a42884ec9ba3272b840345714811b29401",
       "pathCommits": {},
       "deleted": []
     },
     "maturiraj-eng-audio": {
-      "baseCommit": "1427309efe20879bf05e103789c0e855cdb4e11a",
+      "baseCommit": "22f02594fb34e1f1d5f75d2a03fd0a3e8d2f820a",
       "pathCommits": {},
       "deleted": []
     },
     "medicinar": {
-      "baseCommit": "0f15f3986c12eca6b79145293fba7ff697809170",
+      "baseCommit": "3f71ecde16bf0231d3351c2f0200d45c5a875b7f",
       "pathCommits": {},
       "deleted": []
     },
     "naslovnica": {
-      "baseCommit": "dde5d7599270215729eb81b479d1d076dd0288e4",
-      "pathCommits": {
-        "app/page.jsx": "77a814ef8158d43bfc5f96fd994c293df20938e0"
-      },
+      "baseCommit": "0e0eaa7fb50b3d2df0e8800d45521765cedf440e",
+      "pathCommits": {},
       "deleted": []
     },
     "plan-ucenja": {
-      "baseCommit": "3d3b03ee8ab9c1f21bab528094152bf96229089e",
+      "baseCommit": "172b6f3d938ab3fe02be1f8ddd206c11cfdb0454",
       "pathCommits": {},
       "deleted": []
     },
     "preloader": {
-      "baseCommit": "04a933cdd8a3261bf60841f0c3bafae8f9b0a0ff",
+      "baseCommit": "dd254cbc84c3d70064868defcf6ce95dbac65533",
       "pathCommits": {},
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "61b6531e38d3a8ebbecfaabc809f27a3ff864ed4",
-      "pathCommits": {
-        "lib/billing/subscriptions.js": "aacc4e63d1c282fab97b1dd680d8de2361e4e9f1",
-        "lib/entitlements.js": "aacc4e63d1c282fab97b1dd680d8de2361e4e9f1"
-      },
+      "baseCommit": "afed12564bdba49b0c6e422b9d0b4413496ba35f",
+      "pathCommits": {},
       "deleted": []
     },
     "prijemni": {
-      "baseCommit": "8220ce32ecec3c16bc4f16c48150bc8f86f1cb81",
+      "baseCommit": "33f230205fb2ba82a538694ed09238e9e672c989",
       "pathCommits": {},
       "deleted": []
     },
     "racuni": {
-      "baseCommit": "eb2a381fa3ed02f6195d3e0f9b66fd394c98368f",
+      "baseCommit": "8a4a3abab8c6d400e08638e3d1931ab3a84f7e41",
       "pathCommits": {},
       "deleted": []
     },
     "roditelji": {
-      "baseCommit": "f1cec48b7f7f78fcc53dfed463d9dcf95ddb3169",
+      "baseCommit": "a9d5881330c376a579948ca0906ab0e8e84ba5d1",
       "pathCommits": {},
       "deleted": []
     },
     "sadrzaj": {
-      "baseCommit": "c6ee99028a7b2f225887db11db5728e74a32e06c",
-      "pathCommits": {
-        "content/discere/bio/index.json": "7163f671212bae0903315537f96ec3ae83015ba6",
-        "content/discere/bio/source-manifest.json": "7163f671212bae0903315537f96ec3ae83015ba6",
-        "content/discere/bio/taxonomy.json": "7163f671212bae0903315537f96ec3ae83015ba6",
-        "content/discere/bio/topics.json": "7163f671212bae0903315537f96ec3ae83015ba6"
-      },
+      "baseCommit": "99a08a233dfc57d9507c5e089ef43b25f6e3db56",
+      "pathCommits": {},
       "deleted": []
     },
     "server": {
-      "baseCommit": "279d39f60e042b52ca6b5a7d6aa102088b8cef96",
-      "pathCommits": {
-        "supabase/migrations/20260922000000_sim_progress_attempt_id.sql": "7bddac8bce3458bf7c1d7a8370230c9f7e95e18c",
-        "supabase/migrations/20260922000001_sim_progress_attempt_id.sql": "7bddac8bce3458bf7c1d7a8370230c9f7e95e18c",
-        "supabase/migrations/20261119163143_admin_overview_metrics.sql": "6c1c14497739e510e135a636445657546cd3ff65",
-        "supabase/migrations/20261119164003_admin_operations.sql": "4c61359cf7dcc8bd2e6989e165df11be2af8f173"
-      },
-      "deleted": [
-        "supabase/migrations/20260922000000_sim_progress_attempt_id.sql"
-      ]
+      "baseCommit": "938307826c0733a358bc7dd252bcb8b0e38a28e4",
+      "pathCommits": {},
+      "deleted": []
     },
     "skripte": {
-      "baseCommit": "14477f48464faf5b28ab668795a4924c9d517321",
-      "pathCommits": {
-        "__tests__/skripte/kemija-viewer.test.jsx": "831590857b83da8c9806a691f215d9d128812cad",
-        "app/skripte/data/eng/niza/poglavlje10.js": "a4aa056441533a6df3f4367be569a70dfb34f13a",
-        "app/skripte/data/eng/visa/poglavlje17.js": "a4aa056441533a6df3f4367be569a70dfb34f13a",
-        "app/skripte/data/hrv-components/poglavlje28.jsx": "a4aa056441533a6df3f4367be569a70dfb34f13a",
-        "app/skripte/data/index.js": "831590857b83da8c9806a691f215d9d128812cad",
-        "app/skripte/wiewers/kem/KemijaViewer.jsx": "831590857b83da8c9806a691f215d9d128812cad"
-      },
-      "deleted": [
-        "app/skripte/data/index.js"
-      ]
+      "baseCommit": "1c15156fa0ebadb9070896d13e9b1797ee182e24",
+      "pathCommits": {},
+      "deleted": []
     },
     "termini": {
-      "baseCommit": "46511fc2dbbee76a2911b0c92e9372c8d2cc408f",
-      "pathCommits": {
-        "app/termini/Termini2026.jsx": "456da3477d7341336bd357a2e573af45badf5b8d",
-        "app/termini/page.js": "456da3477d7341336bd357a2e573af45badf5b8d",
-        "content/termini/matura-2027.json": "456da3477d7341336bd357a2e573af45badf5b8d"
-      },
+      "baseCommit": "20e7e5522d93a12a5e384313f5bdd745f09f6549",
+      "pathCommits": {},
       "deleted": []
     }
   }
