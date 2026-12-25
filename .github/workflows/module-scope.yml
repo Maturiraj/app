@@ -1,0 +1,42 @@
+name: Opseg modula
+
+# Poziva se iz modula; naziv repozitorija ujedno je naziv modula.
+on:
+  workflow_call:
+    inputs:
+      app_ref:
+        description: Grana ili SHA repozitorija app s važećim vlasništvom
+        type: string
+        default: plan/v1-integracija
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: module
+      - uses: actions/checkout@v4
+        with:
+          repository: Maturiraj/app
+          ref: ${{ inputs.app_ref }}
+          path: app
+          sparse-checkout: |
+            integration
+            scripts/integration
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Izmjene pripadaju ovom modulu
+        working-directory: module
+        env:
+          MODULE: ${{ github.event.repository.name }}
+          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
+        run: |
+          python -B ../app/scripts/integration/check_scope.py \
+            --manifest ../app/integration/ownership.json \
+            --module "$MODULE" --base "origin/$BASE_REF"

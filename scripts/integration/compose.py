@@ -132,6 +132,57 @@ def map_owners(manifest):
     return result
 
 
+def map_prefixes(manifest):
+    """Directories in which a module may add files without a central edit."""
+    result = {}
+    for owner, desc in manifest["owners"].items():
+        for prefix in desc.get("prefixes", []):
+            require(prefix.endswith("/"), f"Prefix must end with /: {prefix}")
+            safe_path(prefix[:-1])
+            require(prefix not in result, f"Two owners for prefix: {prefix}")
+            result[prefix] = owner
+    return result
+
+
+def find_owner(path, ownership, prefixes):
+    """Registered files win; otherwise the longest matching directory decides."""
+    for owner, files in ownership.items():
+        if path in files.values():
+            return owner
+    matches = [prefix for prefix in prefixes if path.startswith(prefix)]
+    return prefixes[max(matches, key=len)] if matches else None
+
+
+def register_new(manifest, ownership, prefixes, request, actual):
+    """Add new files inside the module's own directories to ownership.json."""
+    owner = request["module"]
+    require(owner in ownership, f"Unknown owner: {owner}")
+    desc, added = manifest["owners"][owner], []
+    for path in request["paths"]:
+        if path in ownership[owner] or path in desc["localOnly"]:
+            continue
+        safe_path(path)
+        found = find_owner(path, ownership, prefixes)
+        require(found == owner, f"{owner} does not own {path} (owner: {found or 'none'})")
+        require(path not in actual, f"Unregistered file already exists in app: {path}")
+        ownership[owner][path] = path
+        desc["identityPaths"] = sorted([*desc["identityPaths"], path])
+        added.append(path)
+    if added:
+        map_owners(manifest)
+    return added
+
+
+def verify_tree(manifest, ownership, actual):
+    """Every app file needs an owner, so nothing slips in outside the modules."""
+    known = {target for files in ownership.values() for target in files.values()}
+    for desc in manifest["owners"].values():
+        known.update(desc["localOnly"])
+    infra = ("integration/", "scripts/integration/", ".github/workflows/")
+    stray = sorted(p for p in actual if p not in known and not p.startswith(infra))
+    require(not stray, "Files without an owner: " + ", ".join(stray[:20]))
+
+
 def regular_entry(entries, path):
     # A missing file is different from a path hidden behind a file or symlink.
     parts = path.split("/")
@@ -231,7 +282,7 @@ def prepare_request(repos, ownership, originals, lock, request):
     return repo, changes
 
 
-def build_tree(app, base, repo, changes, lock):
+def build_tree(app, base, repo, changes, lock, manifest=None):
     with tempfile.TemporaryDirectory(prefix="maturiraj-index-") as tmp:
         index = Path(tmp) / "index"
         git(app, "read-tree", base, index=index)
@@ -243,9 +294,12 @@ def build_tree(app, base, repo, changes, lock):
                 require(scalar(app, "hash-object", "-w", "--stdin", data=blob) == oid,
                         f"Blob hash mismatch: {path}")
             records.append(f"{mode} {oid}\t{path}\0")
-        contents = (json.dumps(lock, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-        oid = scalar(app, "hash-object", "-w", "--stdin", data=contents)
-        records.append(f"100644 {oid}\t{LOCK}\0")
+        for path, document in ((LOCK, lock), (OWNERSHIP, manifest)):
+            if document is None:
+                continue
+            contents = (json.dumps(document, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            oid = scalar(app, "hash-object", "-w", "--stdin", data=contents)
+            records.append(f"100644 {oid}\t{path}\0")
         git(app, "update-index", "-z", "--index-info", data="".join(records).encode("utf-8"), index=index)
         return scalar(app, "write-tree", index=index)
 
@@ -274,6 +328,8 @@ def main():
     parser.add_argument("--base", required=True, type=sha, help="Expected HEAD of the clean app worktree")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--checkout", type=Path, help="Create a new detached worktree from the locked composition")
+    mode.add_argument("--verify", action="store_true",
+                      help="Only check that app matches the lock and every file has an owner")
     mode.add_argument("--request", type=Path, help="Import only the source paths named in this JSON file")
     parser.add_argument("--candidate", help="New local branch for the integration commit")
     args = parser.parse_args()
@@ -284,8 +340,13 @@ def main():
     require(manifest["version"] == lock["version"] == 1, "Unsupported manifest version")
     repos = args.repos.resolve()
     ownership = map_owners(manifest)
+    prefixes = map_prefixes(manifest)
     actual, originals = load_composition(repos, app, args.base, ownership, lock)
     check_order(lock["migrationOrder"], actual)
+    if args.verify:
+        verify_tree(manifest, ownership, actual)
+        print(f"OK: {len(actual)} files, {len(ownership)} modules")
+        return
     if args.checkout:
         require(not args.candidate and not os.path.lexists(args.checkout), "Checkout requires a new directory")
         git(app, "worktree", "add", "--detach", str(args.checkout.resolve()), args.base)
@@ -294,12 +355,14 @@ def main():
     require(args.candidate, "--request requires --candidate")
     branch = scalar(app, "symbolic-ref", "HEAD")
     request = parse_json(args.request.read_bytes())
+    added = register_new(manifest, ownership, prefixes, request, actual)
+    originals.update((path, None) for path in added)
     repo, changes = prepare_request(repos, ownership, originals, lock, request)
     check_local_targets(app, changes, actual)
     paths = {p for p in actual if p not in changes} | {p for p, v in changes.items() if v}
     namespace(paths)
     check_order(lock["migrationOrder"], paths)
-    new_tree = build_tree(app, args.base, repo, changes, lock)
+    new_tree = build_tree(app, args.base, repo, changes, lock, manifest if added else None)
     print(publish_candidate(app, args.base, branch, f"refs/heads/{args.candidate}", new_tree, request))
 
 

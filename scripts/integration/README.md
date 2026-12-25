@@ -55,6 +55,17 @@ git rev-parse HEAD
 
 U operativnu evidenciju upišite novi SHA samo ako je njezin posljednji evidentirani sastav još `$baza`. Kandidat sadrži jedan commit sa svim odabranim datotekama i novim lockom. Ulazi dolaze iz Git objekata, uključujući kada je izvor druga grana samog repozitorija `app`. Neovisne grane mogu imati promjene drugih datoteka koje nisu dio predaje.
 
+## Paralelni rad
+
+Svaki modul mijenja samo svoj repozitorij, a `app` ga preuzima iz točnog commita. Dva modula zato ne mogu mijenjati istu datoteku.
+
+1. U repozitoriju modula otvorite granu `feat/...` ili `fix/...` i PR. Radnja `module-scope.yml` odbija putanje drugog vlasnika i ispisuje kojem repozitoriju pripadaju.
+2. PR modula spajajte opcijom *Create a merge commit*. Squash i rebase stvaraju novi SHA, pa zaključana revizija može nestati nakon brisanja grane.
+3. Predaju prenesite u `app` naredbom `compose.py --request`. Prijenosi idu jedan po jedan, a rad u modulima teče paralelno.
+4. `compose.py --verify` potvrđuje da svaka datoteka u `app` odgovara zaključanom modulu i ima vlasnika. Izravna izmjena datoteke modula u `app` ruši provjeru.
+
+`prefixes` u `ownership.json` navodi mape modula. Nova datoteka u njima registrira se sama pri prijenosu. Točno upisana putanja ima prednost pred mapom, a među mapama vrijedi najduža. Za novu mapu izvan postojećih prvo dodajte prefiks u `app`. Datoteke okvira (`app/layout.jsx`, `proxy.js`, `package.json`) mijenja samo `app`.
+
 ## Vlasništvo i revizije
 
 - `ownership.json` grupira putanje po vlasniku. U `identityPaths` svaka upisana putanja istodobno je ulazna i ciljna. Za različita imena koristi se `mappings` s objektima `{"source":"stara/putanja","target":"nova/putanja"}`. Orkestrator u sastavu evidentira novog vlasnika i novu putanju prije dodjele. Tri unaprijed upisane putanje za naloge 2 i 5 mogu nedostajati u početnom stablu.
