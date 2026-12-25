@@ -1,0 +1,29 @@
+name: Sastav modula
+
+on:
+  pull_request:
+  push:
+    branches: [main, plan/v1-integracija]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testovi alata
+        run: python -B -m unittest discover -s scripts/integration
+      - name: Dohvati module
+        run: |
+          mkdir "$RUNNER_TEMP/repos"
+          python -c "import json; print('\n'.join(json.load(open('integration/modules.lock.json'))['modules']))" \
+            | xargs -P 8 -I{} git clone --quiet --bare "https://github.com/Maturiraj/{}.git" "$RUNNER_TEMP/repos/{}"
+      - name: Aplikacija odgovara zaključanim modulima
+        run: python -B scripts/integration/compose.py --repos "$RUNNER_TEMP/repos" --base "$(git rev-parse HEAD)" --verify

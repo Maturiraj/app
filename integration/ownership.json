@@ -16,7 +16,13 @@
         "app/api/admin/scrape/route.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/administracija/",
+        "app/admin-pragovi/",
+        "app/admin/",
+        "app/api/admin/"
+      ]
     },
     "agent-ops": {
       "identityPaths": [],
@@ -29,7 +35,8 @@
         "GROK_SETUP.md": "local-documentation",
         "ai-integration-agent.md": "local-documentation",
         "docs/AI_DEVELOPMENT_WORKFLOW.md": "local-documentation"
-      }
+      },
+      "prefixes": []
     },
     "ai-agenti": {
       "identityPaths": [
@@ -130,7 +137,19 @@
         "docs/AI_AGENT_BENCHMARK_RESULTS.md": "local-documentation",
         "docs/superpowers/plans/2026-09-22-agent-development-benchmark.md": "local-documentation",
         "docs/superpowers/specs/2026-09-22-ai-usage-and-agent-workflow-design.md": "reference:ai-profesor"
-      }
+      },
+      "prefixes": [
+        "__tests__/agent-benchmark/",
+        "__tests__/ai-agenti/",
+        "app/api/agents/",
+        "components/agents/",
+        "lib/agent-core/",
+        "lib/agent-prompts/",
+        "lib/agent-tools/",
+        "lib/agents/",
+        "lib/prompts/",
+        "scripts/agent-benchmark/"
+      ]
     },
     "ai-profesor": {
       "identityPaths": [
@@ -152,7 +171,13 @@
       "localOnly": {
         "docs/AI_USAGE_RELEASE.md": "local-documentation",
         "docs/superpowers/plans/2026-09-22-ai-usage-accounting.md": "local-documentation"
-      }
+      },
+      "prefixes": [
+        "__tests__/ai-profesor/",
+        "app/ai-profesor/",
+        "app/api/ai/",
+        "lib/ai-usage/"
+      ]
     },
     "app": {
       "identityPaths": [
@@ -245,14 +270,28 @@
         "supabase/.temp/storage-migration": "legacy-or-temporary",
         "supabase/.temp/storage-version": "legacy-or-temporary",
         "vision.md": "local-documentation"
-      }
+      },
+      "prefixes": [
+        "__tests__/app/",
+        "components/layout/",
+        "components/ui/",
+        "lib/config/",
+        "lib/content/",
+        "lib/effects/",
+        "public/fonts/",
+        "types/"
+      ]
     },
     "atlas": {
       "identityPaths": [
         "app/atlas/page.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/atlas/",
+        "app/atlas/"
+      ]
     },
     "checklist": {
       "identityPaths": [
@@ -260,7 +299,11 @@
         "app/checklist/page.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/checklist/",
+        "app/checklist/"
+      ]
     },
     "dashboard": {
       "identityPaths": [
@@ -270,14 +313,24 @@
         "lib/dashboard/helpers.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/dashboard/",
+        "app/dashboard/",
+        "components/dashboard/",
+        "lib/dashboard/"
+      ]
     },
     "formule": {
       "identityPaths": [
         "app/formule/page.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/formule/",
+        "app/formule/"
+      ]
     },
     "game": {
       "identityPaths": [
@@ -315,7 +368,16 @@
       "mappings": [],
       "localOnly": {
         "docs/game-mode/HRV_PILOT_QA.md": "local-documentation"
-      }
+      },
+      "prefixes": [
+        "__tests__/game-mode/",
+        "__tests__/game/",
+        "app/api/game/",
+        "app/game/",
+        "components/learning/",
+        "lib/game-mode/",
+        "lib/learning/"
+      ]
     },
     "ispiti": {
       "identityPaths": [
@@ -740,7 +802,34 @@
         "docs/MAT_FIGURE_AUDIT.md": "local-documentation",
         "docs/MAT_SIMULATOR_PLAN.md": "local-documentation",
         "docs/mat-alt-audit.md": "local-documentation"
-      }
+      },
+      "prefixes": [
+        "__tests__/discere/",
+        "__tests__/engleski-simulator/",
+        "__tests__/hrvatski-simulator/",
+        "__tests__/ispiti/",
+        "__tests__/mat-simulator/",
+        "app/api/ai-simulator/",
+        "app/api/discere/",
+        "app/api/sim/",
+        "app/discere/",
+        "app/engleski-simulator/",
+        "app/test-sim/",
+        "components/discere/",
+        "components/engleski-simulator/",
+        "components/simulator/",
+        "lib/data/engleski-simulator/",
+        "lib/discere/",
+        "lib/engleski-simulator/",
+        "lib/exam-secrets/",
+        "lib/sociologija/",
+        "public/discere/",
+        "public/engleski-hero/",
+        "public/engleski-simulator/",
+        "public/matematika-hero/",
+        "public/sim/",
+        "scripts/qa/"
+      ]
     },
     "kalkulator": {
       "identityPaths": [
@@ -749,7 +838,11 @@
         "lib/kalkulatorData.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/kalkulator/",
+        "app/kalkulator/"
+      ]
     },
     "maturiraj-eng-audio": {
       "identityPaths": [
@@ -762,7 +855,10 @@
       "localOnly": {
         "README.md": "local-documentation",
         "public/audio/eng/README.md": "local-documentation"
-      }
+      },
+      "prefixes": [
+        "scripts/eng-audio/"
+      ]
     },
     "medicinar": {
       "identityPaths": [
@@ -780,7 +876,13 @@
         "components/medicinar/WeaknessHeatmap.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/medicinar/",
+        "app/api/medicinar/",
+        "app/medicinar/",
+        "components/medicinar/"
+      ]
     },
     "naslovnica": {
       "identityPaths": [
@@ -804,7 +906,11 @@
         "lib/data/testimonials.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/naslovnica/",
+        "components/landing/"
+      ]
     },
     "plan-ucenja": {
       "identityPaths": [
@@ -827,7 +933,12 @@
         "lib/hooks/useSavePlan.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/plan-ucenja/",
+        "app/api/generate-study-plan/",
+        "app/plan-ucenja/"
+      ]
     },
     "preloader": {
       "identityPaths": [
@@ -836,7 +947,11 @@
       "mappings": [],
       "localOnly": {
         "app/components copy/IntroScreen.jsx": "legacy-or-temporary"
-      }
+      },
+      "prefixes": [
+        "__tests__/preloader/",
+        "components/preloader/"
+      ]
     },
     "pretplate": {
       "identityPaths": [
@@ -871,7 +986,18 @@
         "lib/stripe.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/pretplate/",
+        "app/api/billing/",
+        "app/api/checkout/",
+        "app/api/stripe/",
+        "app/api/webhook/",
+        "app/pretplata/",
+        "app/pro/",
+        "app/uspjeh/",
+        "lib/billing/"
+      ]
     },
     "prijemni": {
       "identityPaths": [
@@ -934,7 +1060,14 @@
         "lib/types/prijemni.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/prijemni/",
+        "app/api/prijemni/",
+        "app/prijemni/",
+        "components/prijemni/",
+        "lib/prijemni/"
+      ]
     },
     "racuni": {
       "identityPaths": [
@@ -949,7 +1082,16 @@
         "lib/hooks/useAuth.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/racuni/",
+        "app/api/session/",
+        "app/auth/",
+        "app/login/",
+        "app/nova-lozinka/",
+        "app/prijava/",
+        "app/zaboravljena-lozinka/"
+      ]
     },
     "roditelji": {
       "identityPaths": [
@@ -988,7 +1130,14 @@
         "lib/roditelji/useParentRokovi.js"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/roditelji/",
+        "app/api/parent/",
+        "app/roditelji/",
+        "components/roditelji/",
+        "lib/roditelji/"
+      ]
     },
     "sadrzaj": {
       "identityPaths": [
@@ -1500,7 +1649,19 @@
         "scripts/.distraktori/work/2023_ljeto.json": "legacy-or-temporary",
         "scripts/.distraktori/work/2024_jesen.json": "legacy-or-temporary",
         "scripts/.distraktori/work/2024_ljeto.json": "legacy-or-temporary"
-      }
+      },
+      "prefixes": [
+        "__tests__/sadrzaj/",
+        "content/bio/",
+        "content/discere/",
+        "content/eng/",
+        "content/learning/",
+        "content/simulator/",
+        "content/soc/",
+        "lib/data/bio/",
+        "lib/data/eng/",
+        "lib/data/soc/"
+      ]
     },
     "server": {
       "identityPaths": [
@@ -1594,7 +1755,24 @@
         "supabase/migrations/20261119164003_admin_operations.sql"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/server/",
+        "app/api/analytics/",
+        "app/api/cron/",
+        "app/api/email/",
+        "app/api/og/",
+        "app/api/push/",
+        "app/api/quick-message/",
+        "app/api/subscribe-digest/",
+        "app/api/webhooks/",
+        "app/utils/",
+        "lib/analytics/",
+        "lib/email/",
+        "lib/supabase/",
+        "scripts/scraper/",
+        "supabase/"
+      ]
     },
     "skripte": {
       "identityPaths": [
@@ -1881,7 +2059,13 @@
         "app/skripte/data/hrv-components/poglavlje27.jsx.bak_before_sp": "legacy-or-temporary",
         "app/skripte/data/hrv-components/poglavlje28.jsx.bak_before_sp": "legacy-or-temporary",
         "scripts/.skripte/audit.json": "legacy-or-temporary"
-      }
+      },
+      "prefixes": [
+        "__tests__/skripte/",
+        "app/skripte/",
+        "components/skripte/",
+        "scripts/skripta-prompts/"
+      ]
     },
     "termini": {
       "identityPaths": [
@@ -1890,7 +2074,12 @@
         "content/termini/matura-2027.json"
       ],
       "mappings": [],
-      "localOnly": {}
+      "localOnly": {},
+      "prefixes": [
+        "__tests__/termini/",
+        "app/termini/",
+        "content/termini/"
+      ]
     }
   }
 }
