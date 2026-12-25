@@ -1,0 +1,169 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+const mocks = vi.hoisted(() => ({ createClient: vi.fn(), createAdminClient: vi.fn(), proxyClient: vi.fn() }))
+vi.mock('@/lib/supabase/server', () => ({ createClient: mocks.createClient }))
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: mocks.createAdminClient }))
+vi.mock('@supabase/ssr', () => ({ createServerClient: mocks.proxyClient }))
+vi.mock('@/lib/stripe', () => ({ getStripe: vi.fn() }))
+
+import { NextRequest } from 'next/server'
+import { enabledProviders } from '@/lib/auth/providers'
+import { resolvePostLoginPath } from '@/lib/auth/postLogin'
+import { continueUrl, safeRedirect } from '@/lib/auth/redirects'
+import { getUserTier } from '@/lib/billing/subscriptions'
+import { mergeFamilyTier } from '@/lib/family/familyTier'
+import { POST as respond } from '@/app/api/family/invites/respond/route'
+import { DELETE as removeMember } from '@/app/api/family/route'
+import { proxy } from '@/proxy'
+
+const TOKEN = 'a'.repeat(64)
+const enable = () => {
+  vi.stubEnv('PARENT_PORTAL_ENABLED', 'true')
+  vi.stubEnv('PARENT_LINKING_V2_ENABLED', 'true')
+}
+function client({ user = { id: 'u1' }, rows = {}, rpc = { data: null, error: null } } = {}) {
+  return {
+    auth: { getUser: vi.fn().mockResolvedValue({ data: { user } }) },
+    from: vi.fn(table => {
+      const q = {}
+      for (const m of ['select', 'eq', 'in', 'order', 'limit']) q[m] = vi.fn(() => q)
+      const result = rows[table] ?? { data: null, error: null }
+      q.single = q.maybeSingle = vi.fn().mockResolvedValue(result)
+      return q
+    }),
+    rpc: vi.fn().mockResolvedValue(rpc),
+  }
+}
+const role = r => ({ account_roles: { data: r && { role: r }, error: null } })
+
+beforeEach(() => vi.clearAllMocks())
+afterEach(() => vi.unstubAllEnvs())
+
+describe('safeRedirect', () => {
+  it.each([null, '', 'https://evil.hr', '//evil.hr', '/\\evil.hr', '/\t/evil.hr', '@evil.hr'])('odbija %j', raw => {
+    expect(safeRedirect(raw)).toBe('/dashboard')
+  })
+  it('čuva internu putanju', () => {
+    expect(safeRedirect('/obitelj/poziv/abc?x=1')).toBe('/obitelj/poziv/abc?x=1')
+    expect(continueUrl('/a?b=c&d=e')).toBe('/auth/nastavi?redirect=%2Fa%3Fb%3Dc%26d%3De')
+  })
+})
+
+describe('provideri', () => {
+  it('bez konfiguracije nudi samo Google, inače samo navedene i poznate', () => {
+    expect(enabledProviders(undefined).map(p => p.id)).toEqual(['google'])
+    expect(enabledProviders('google, facebook,discord,github').map(p => p.id)).toEqual(['google', 'facebook', 'discord'])
+  })
+})
+
+describe('odredište nakon prijave', () => {
+  const go = (c, extra = {}) => resolvePostLoginPath({ supabase: c, user: { id: 'u1' }, redirect: '/dashboard', ...extra })
+
+  it('s isključenim flagom ne dira bazu', async () => {
+    const c = client()
+    expect(await go(c)).toBe('/dashboard')
+    expect(c.from).not.toHaveBeenCalled()
+  })
+  it('šalje svaku ulogu na njezinu početnu, a izričit redirect poštuje', async () => {
+    enable()
+    expect(await go(client({ rows: role('parent') }))).toBe('/roditelji/pregled')
+    expect(await go(client({ rows: role('student') }))).toBe('/dashboard')
+    expect(await go(client({ rows: role('parent') }), { redirect: '/termini' })).toBe('/termini')
+  })
+  it('prvi OAuth ulaz pita za ulogu', async () => {
+    enable()
+    expect(await go(client())).toBe('/odabir-uloge?redirect=%2Fdashboard')
+  })
+  it('koristi ulogu odabranu na registraciji, ali nikad admin', async () => {
+    enable()
+    const c = client()
+    expect(await go(c, { requestedRole: 'parent' })).toBe('/roditelji/pregled')
+    expect(c.rpc).toHaveBeenCalledWith('set_account_role', { p_role: 'parent' })
+    const evil = client()
+    expect(await go(evil, { user: { id: 'u1', user_metadata: { role: 'admin' } } })).toContain('/odabir-uloge')
+    expect(evil.rpc).not.toHaveBeenCalled()
+  })
+  it('ne mijenja postojeću ulogu parametrom', async () => {
+    enable()
+    const c = client({ rows: role('student') })
+    expect(await go(c, { requestedRole: 'parent' })).toBe('/dashboard')
+    expect(c.rpc).not.toHaveBeenCalled()
+  })
+  it('poziv ide ravno na pristanak, a greška sheme ne blokira prijavu', async () => {
+    enable()
+    expect(await go(client(), { redirect: '/obitelj/poziv/' + TOKEN })).toBe('/obitelj/poziv/' + TOKEN)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(await go(client({ rows: { account_roles: { data: null, error: { message: 'x' } } } }))).toBe('/dashboard')
+  })
+})
+
+describe('obiteljski API', () => {
+  const post = body => respond(new Request('http://x/api', { method: 'POST', body: JSON.stringify(body) }))
+
+  it('zatvoren je bez flaga, bez prijave i za neispravan token', async () => {
+    expect((await post({ token: TOKEN, decision: 'accept' })).status).toBe(503)
+    enable()
+    mocks.createClient.mockResolvedValue(client({ user: null }))
+    expect((await post({ token: TOKEN, decision: 'accept' })).status).toBe(401)
+    expect((await post({ token: 'kratko', decision: 'accept' })).status).toBe(404)
+    expect((await post({ token: TOKEN, decision: 'link' })).status).toBe(400)
+    expect((await removeMember(new Request('http://x/api?user_id=1'))).status).toBe(400)
+  })
+  it('prevodi poznate SQL greške, a nepoznate ne otkriva', async () => {
+    enable()
+    mocks.createClient.mockResolvedValue(client({ rpc: { data: null, error: { message: 'FAMILY_FULL' } } }))
+    expect(await (await post({ token: TOKEN, decision: 'accept' })).json()).toMatchObject({ code: 'FAMILY_FULL' })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.createClient.mockResolvedValue(client({ rpc: { data: null, error: { message: 'tajna tablica' } } }))
+    const res = await post({ token: TOKEN, decision: 'accept' })
+    expect(res.status).toBe(500)
+    expect(await res.text()).not.toContain('tajna')
+  })
+})
+
+describe('zajednički plan', () => {
+  it('uzima bolji važeći plan', () => {
+    expect(mergeFamilyTier('free', [{ plan_type: 'pro', pro_expires_at: null }])).toBe('pro')
+    expect(mergeFamilyTier('pro', [{ plan_type: 'starter' }])).toBe('pro')
+    expect(mergeFamilyTier('starter', [{ plan_type: 'pro', pro_expires_at: '2020-01-01' }])).toBe('starter')
+    expect(mergeFamilyTier('free', null)).toBe('free')
+  })
+  it('getUserTier priznaje obiteljski plan samo uz flag i ne pada na grešku', async () => {
+    const pro = client({ rpc: { data: [{ plan_type: 'pro', pro_expires_at: null }], error: null } })
+    mocks.createAdminClient.mockReturnValue(pro)
+    expect(await getUserTier('u1')).toBe('free')
+    enable()
+    expect(await getUserTier('u1')).toBe('pro')
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mocks.createAdminClient.mockReturnValue(client({ rpc: { data: null, error: { message: 'x' } } }))
+    expect(await getUserTier('u1')).toBe('free')
+  })
+})
+
+describe('proxy', () => {
+  const visit = async (path, c) => {
+    mocks.proxyClient.mockReturnValue(c)
+    const res = await proxy(new NextRequest('http://localhost' + path))
+    const to = res.headers.get('location')
+    return to && to.replace('http://localhost', '')
+  }
+  it('roditeljski portal otvara prema ulozi, ne prema emailu', async () => {
+    vi.stubEnv('DEV_BYPASS_EMAIL', 'dev@x.hr')
+    const dev = { id: 'u1', email: 'dev@x.hr' }
+    expect(await visit('/roditelji/pregled', client({ user: dev }))).toBe('/')
+    enable()
+    expect(await visit('/roditelji/pregled', client({ user: dev, rows: role('student') }))).toBe('/dashboard')
+    expect(await visit('/roditelji/pregled', client({ rows: role('parent') }))).toBeNull()
+    expect(await visit('/roditelji/pregled', client({ user: null }))).toBe('/prijava?redirect=%2Froditelji%2Fpregled')
+  })
+  it('poziv neprijavljenog vodi na prijavu i natrag', async () => {
+    enable()
+    expect(await visit('/obitelj/poziv/' + TOKEN, client({ user: null }))).toBe('/prijava?redirect=%2Fobitelj%2Fpoziv%2F' + TOKEN)
+    expect(await visit('/prijava?redirect=/obitelj/poziv/' + TOKEN, client())).toBe('/auth/nastavi?redirect=%2Fobitelj%2Fpoziv%2F' + TOKEN)
+  })
+  it('obiteljski Pro otvara Pro rutu', async () => {
+    enable()
+    expect(await visit('/ai-profesor', client())).toBe('/pro')
+    expect(await visit('/ai-profesor', client({ rpc: { data: [{ plan_type: 'pro', pro_expires_at: null }], error: null } }))).toBeNull()
+  })
+})

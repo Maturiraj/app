@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useParentContext } from '@/lib/roditelji/parentContext'
+import { familyFetch } from '@/lib/family/client'
 import { PCard, PLabel, PEmptyState, PSkeleton } from '@/components/roditelji/ui'
 
 export default function PostavkePage() {
@@ -39,11 +40,20 @@ export default function PostavkePage() {
     setSaving(false)
   }
 
-  const removeChild = async (childEmail) => {
+  const removeChild = async (child) => {
+    const childEmail = child.email
     if (!confirm(`Jeste li sigurni da želite prekinuti praćenje za ${childEmail}?`)) return
     setRemoving(childEmail)
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return
+    // Član obitelji: ukloni i članstvo (zajednički plan), ne samo uvid.
+    try {
+      await familyFetch(`/api/family?user_id=${child.childId}`, { method: 'DELETE' })
+    } catch (e) {
+      alert(e.message)
+      setRemoving(null)
+      return
+    }
     await supabase
       .from('parent_children')
       .delete()
@@ -83,7 +93,7 @@ export default function PostavkePage() {
                 </div>
               </div>
               <button
-                onClick={() => removeChild(child.email)}
+                onClick={() => removeChild(child)}
                 disabled={removing === child.email}
                 style={styles.removeBtn}
               >

@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import Anthropic from '@anthropic-ai/sdk'
 import { reserveUsage, completeUsage, markUsageUncertain, releaseUsage } from '@/lib/ai-usage/ledger'
 import { isAiEndpointsEnabled } from '@/lib/config/featureFlags'
+import { getUserTier } from '@/lib/billing/subscriptions'
 
 let anthropic
 
@@ -51,7 +52,8 @@ export async function POST(request) {
 
   // Pro check
   const { data: profile } = await supabase.from('profiles').select('plan_type').eq('id', userId).single()
-  if (profile?.plan_type !== 'pro') {
+  // Vlastiti Pro ili Pro preko obiteljskog računa.
+  if (profile?.plan_type !== 'pro' && (await getUserTier(userId)) !== 'pro') {
     return NextResponse.json({ error: 'Pro required' }, { status: 403 })
   }
 

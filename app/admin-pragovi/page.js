@@ -2,14 +2,6 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AdminPragoviClient from './AdminPragoviClient'
 
-const ALLOWED_EMAILS = [
-  'danielrisavi77@gmail.com',
-]
-
-const ALLOWED_USER_IDS = [
-  // 'OVDJE_STAVI_SVOJ_SUPABASE_USER_ID'
-]
-
 export default async function AdminPragoviPage() {
   const supabase = await createClient()
 
@@ -21,12 +13,13 @@ export default async function AdminPragoviPage() {
     redirect('/login')
   }
 
-  const emailAllowed =
-    user.email && ALLOWED_EMAILS.includes(user.email)
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
 
-  const idAllowed = ALLOWED_USER_IDS.includes(user.id)
-
-  if (!emailAllowed && !idAllowed) {
+  if (profile?.role !== 'admin') {
     redirect('/')
   }
 

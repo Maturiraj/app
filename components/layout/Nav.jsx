@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import HeroCountdown from "@/components/landing/HeroCountdown";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { createClient } from "@/lib/supabase/client";
-import { isParentPortalEnabled } from "@/lib/config/featureFlags";
+import { isParentLinkingV2Enabled, isParentPortalEnabled } from "@/lib/config/featureFlags";
 
 export default function Nav({ onHome, onPlan, noCountdown = false }) {
   const [scrolled, setScrolled] = useState(false);
@@ -282,6 +282,7 @@ function UserPill({ user, go }) {
             { label: "✅ Checklist", path: "/checklist" },
             { label: "⭐ Discere", path: "/discere" },
             ...(isParentPortalEnabled() ? [{ label: "📊 Za roditelje", path: "/roditelji" }] : []),
+            ...(isParentLinkingV2Enabled() ? [{ label: "👨‍👧 Obitelj", path: "/obitelj" }] : []),
           ].map(({ label, path }) => (
             <button
               key={path}

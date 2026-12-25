@@ -71,6 +71,7 @@ const nextConfig = {
     GAME_MODE_ENABLED: process.env.GAME_MODE_ENABLED || '',
     AI_ENDPOINTS_ENABLED: process.env.AI_ENDPOINTS_ENABLED || '',
     PARENT_PORTAL_ENABLED: process.env.PARENT_PORTAL_ENABLED || '',
+    PARENT_LINKING_V2_ENABLED: process.env.PARENT_LINKING_V2_ENABLED || '',
   },
 
   // @supabase/ssr uses Web Locks API for token refresh serialization.
