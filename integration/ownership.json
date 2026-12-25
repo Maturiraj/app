@@ -277,9 +277,11 @@
         "__tests__/app/",
         "components/layout/",
         "components/ui/",
+        "lib/ab/",
         "lib/config/",
         "lib/content/",
         "lib/effects/",
+        "lib/hooks/",
         "public/fonts/",
         "types/"
       ]
