@@ -22,14 +22,21 @@ export function signInPath(destination) {
   return `/prijava?redirect=${encodeURIComponent(path)}`
 }
 
-export function isParentWorkspaceAvailable(user, flags) {
-  return Boolean(flags.parent && user?.id && flags.parentWorkspaceUserId === user.id)
+/** Portal otvara uloga iz account_roles, isto pravilo kao u proxy.js. */
+export function isParentWorkspaceAvailable(accountRole, flags) {
+  return Boolean(flags.parentLinking && accountRole === 'parent')
 }
 
-export function getPrimaryDestination({ user, role, flags }) {
+/** Metadata je samo rezerva dok uloga računa nije zapisana u account_roles. */
+export function resolveNavRole({ user, profileRole, accountRole }) {
+  if (user && profileRole === 'admin') return 'admin'
+  return (accountRole ?? user?.user_metadata?.role) === 'parent' ? 'parent' : 'student'
+}
+
+export function getPrimaryDestination({ user, role, accountRole, flags }) {
   if (role === 'admin') return { href: NAV_PATHS.admin, label: 'Administracija', shortLabel: 'Admin' }
   if (role === 'parent' && flags.parent) {
-    return isParentWorkspaceAvailable(user, flags)
+    return isParentWorkspaceAvailable(accountRole, flags)
       ? { href: NAV_PATHS.parentChildren, label: 'Odaberi dijete', shortLabel: 'Dijete' }
       : { href: NAV_PATHS.parent, label: 'Roditeljski portal', shortLabel: 'Roditelji' }
   }
@@ -76,13 +83,15 @@ const groups = [
   ] },
   { id: 'account', label: 'Račun', destinations: [
     { label: 'Prijava', path: '/prijava', guestOnly: true },
+    { label: 'Moj račun', path: '/racun', signedInOnly: true },
+    { label: 'Obitelj', path: '/obitelj', flag: 'parentLinking', signedInOnly: true },
     { label: 'Moja pretplata', path: '/pretplata', signedInOnly: true },
     { label: 'Cijene', path: '/pro' },
     { label: 'Pogledaj uvod', path: NAV_PATHS.intro, reload: true },
   ] },
 ]
 
-export function getNavigation({ user, role, flags, loading, planResolved, pathname, ...tier }) {
+export function getNavigation({ user, role, accountRole, flags, loading, planResolved, pathname, ...tier }) {
   const context = { user, ...tier, available: true }
   const parentView = role === 'parent' && flags.parent
   const visibleGroups = parentView ? ['parent', 'account'] : null
@@ -93,7 +102,7 @@ export function getNavigation({ user, role, flags, loading, planResolved, pathna
       ...group,
       destinations: destinations.flatMap(entry => {
         if (entry.role && entry.role !== role) return []
-        if (entry.flag === 'parentWorkspace' && !isParentWorkspaceAvailable(user, flags)) return []
+        if (entry.flag === 'parentWorkspace' && !isParentWorkspaceAvailable(accountRole, flags)) return []
         if (entry.flag && entry.flag !== 'parentWorkspace' && !flags[entry.flag]) return []
         if (entry.guestOnly) {
           return loading || user ? [] : [{ ...entry, href: signInPath(pathname) }]
