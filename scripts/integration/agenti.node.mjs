@@ -1,8 +1,9 @@
 // node --test scripts/integration/agenti.node.mjs
 import assert from 'node:assert/strict'
+import path from 'node:path'
 import { test } from 'node:test'
 import { summarize } from './potrosnja.mjs'
-import { changes, ciStatus } from './stanje.mjs'
+import { changes, ciStatus, STATE } from './stanje.mjs'
 
 const done = (name, conclusion) => ({ name, status: 'completed', conclusion })
 
@@ -15,6 +16,10 @@ test('CI: pad ima prednost pred provjerom u tijeku', () => {
 
 test('stanje: ispisuje samo novo, promijenjeno i zatvoreno', () => {
   assert.deepEqual(changes({ a: 'a 1', b: 'b 1', c: 'c 1' }, { a: 'a 1', b: 'b 2', d: 'd 1' }), ['b 2', 'd 1', 'c više nije otvoren'])
+})
+
+test('stanje: ne dira datoteku koju koristi sastavi.mjs', () => {
+  assert.notEqual(path.basename(STATE), 'stanje.json')
 })
 
 test('potrošnja: isti odgovor broji jednom, a stare i tuđe zapise preskače', () => {

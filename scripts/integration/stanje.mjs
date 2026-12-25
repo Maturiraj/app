@@ -8,7 +8,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ORG = 'Maturiraj'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const STATE = path.join(ROOT, '.sastav', 'stanje.json')
+// Ne 'stanje.json': tu datoteku koristi sastavi.mjs.
+export const STATE = path.join(ROOT, '.sastav', 'pr-stanje.json')
 
 export function ciStatus(runs) {
   if (!runs.length) return 'bez CI-ja'
