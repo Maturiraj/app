@@ -1,15 +1,9 @@
-# Upute za rad u ovom repozitoriju
+@AGENTS.md
 
-## Ispitni podaci i ključevi — ADR-001
+## Samo za Claude Code
 
-Prije dodavanja ili premještanja ispitnog sadržaja pročitaj
-[`docs/ADR-001-ispitni-podaci.md`](docs/ADR-001-ispitni-podaci.md).
-
-- Ključ nikad ne ide u klijentski bundle: `sol` (`cl`, `ans`, `alt`, `pairs`, `ex`, `rubric`,
-  `solFormula`, `svgFn`), `exp`, `why`, `steps`, `graphRef`, `ocjenaKljuc`, `distraktori`.
-  Dvojiš li — polje je tajno.
-- Javni payload ide pod `content/<predmet>/`, tajni store pod `lib/data/<predmet>/secrets/`
-  i čita se isključivo kroz `lib/exam-secrets` (`import 'server-only'`, marker `@exam-secret`).
-- Provjeri prije commita: `npm run security:secrets`. Baseline smije samo padati; regenerira
-  se skriptom (`npm run security:secrets -- --write-baseline`) koja odbija porast — porast
-  traži izmjenu ADR-a i `--allow-increase`. Nikad ručno.
+- Mali zadatak u jednom modulu radi sam, bez podagenata.
+- `izvidjac` koristi kad treba pretražiti više modula, a potreban je samo zaključak.
+- `izvodjac` koristi za neovisne zadatke. Pokreni ga za jedan modul i navedi cilj, putanje, kriterij prihvaćanja i područja za provjeru.
+- `recenzent` koristi prije PR-a koji dira prijavu, prava, naplatu, ispitne ključeve, osobne podatke ili migracije.
+- Pri sažimanju razgovora zadrži cilj, modul, promijenjene datoteke i zadnji rezultat provjera.

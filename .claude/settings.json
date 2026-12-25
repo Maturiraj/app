@@ -1,11 +1,29 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git branch -f *)",
-      "Bash(git branch --force *)",
+      "Bash(npm run sastavi *)",
+      "Bash(npm run provjera *)",
+      "Bash(node scripts/integration/provjera.mjs *)",
+      "Bash(npm run security:secrets)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
       "Bash(git checkout *)",
       "Bash(git switch *)",
       "Bash(git merge --ff-only *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/_backup_before_refactor/**)",
+      "Read(./**/*.bak*)",
+      "Read(./package-lock.json)",
+      "Read(./pnpm-lock.yaml)",
+      "Read(./.sastav/**)"
     ]
   }
 }

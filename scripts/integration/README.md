@@ -81,3 +81,20 @@ Svaki modul mijenja samo svoj repozitorij, a `app` ga preuzima iz točnog commit
 2. Sastavljanje koristi privatni privremeni indeks. Nakon prekida prije objave kandidata označite pokušaj nedovršenim i ponovite istu naredbu na istom prethodnom vrhu. Nepovezani Git objekti iz prekinutog pokušaja ne mijenjaju radnu kopiju. Ako grana kandidata već postoji, alat prihvaća samo očekivani roditeljski commit i identično stablo, uključujući lock.
 3. Ako je kandidat već promaknut, usporedite `git rev-parse HEAD`, `git rev-parse 'HEAD^'`, SHA kandidata i `git show HEAD:integration/modules.lock.json` s prethodnim zapisom i predajom. Kod podudaranja dopunite samo evidenciju. Ako je vrh u međuvremenu otišao dalje, uskladite postojeće integracije s evidencijom prije sljedećeg prijenosa.
 4. Za povratak otvorite novi izdvojeni worktree ili novu granu na prethodnom evidentiranom integracijskom SHA. Taj commit već sadrži cjelovito stablo i tadašnji lock. Evidentirajte odabrani povratak, pripremite kompatibilnu migraciju ili zaseban oporavak podataka za bazu i uskladite dostupno audio izdanje s oznakom iz locka.
+
+## Kod modula samo u modulu
+
+`sastavi.mjs` preuzima datoteke modula iz commita u `modules.lock.json`, pa `app` ne mora čuvati njihove kopije. Radi i dok kopije postoje: tada ih ne dira.
+
+Prijelaz se izvodi jednom, u čistoj radnoj kopiji:
+
+```text
+node scripts/integration/sastavi.mjs --ukloni-kopije
+git commit -m "chore: remove module copies from app"
+```
+
+Naredba prvo provjerava da je svaka kopija jednaka zaključanoj verziji. Zatim je uklanja iz gita, a na disku ostavlja sastavljenu aplikaciju. Od tada se nova verzija modula preuzima naredbom `sastavi.mjs --zakljucaj <modul>`, a `compose.py` više nije potreban.
+
+Prije prijelaza sve predane promjene moraju biti na `main` granama modula. Naredba `--zakljucaj` bez SHA uzima upravo `main`.
+
+Iz repozitorija modula cijela se aplikacija provjerava naredbom `node ../app/scripts/integration/provjeri-modul.mjs`. Istu provjeru na PR-u modula pokreće `module-scope.yml`.
