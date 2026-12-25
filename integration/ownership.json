@@ -1085,12 +1085,21 @@
       "localOnly": {},
       "prefixes": [
         "__tests__/racuni/",
+        "app/api/account/",
+        "app/api/family/",
         "app/api/session/",
         "app/auth/",
         "app/login/",
         "app/nova-lozinka/",
+        "app/obitelj/",
+        "app/odabir-uloge/",
         "app/prijava/",
-        "app/zaboravljena-lozinka/"
+        "app/racun/",
+        "app/zaboravljena-lozinka/",
+        "components/auth/",
+        "components/obitelj/",
+        "lib/auth/",
+        "lib/family/"
       ]
     },
     "roditelji": {
