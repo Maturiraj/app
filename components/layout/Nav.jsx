@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import HeroCountdown from "@/components/landing/HeroCountdown";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { createClient } from "@/lib/supabase/client";
-import { getNavigation, getPrimaryDestination, isWorkScreen, NAV_PATHS, signInPath } from "./navigation";
+import { getNavigation, getPrimaryDestination, isWorkScreen, NAV_PATHS, resolveNavRole, signInPath } from "./navigation";
 import styles from "./Nav.module.css";
 
 export default function Nav({ onHome, onPlan, noCountdown = false, sitewide = false, flags = {} }) {
@@ -24,16 +24,17 @@ export default function Nav({ onHome, onPlan, noCountdown = false, sitewide = fa
 function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
   const { user, loading, planResolved, userTier, isPaid, isPro } = useAuth();
   const router = useRouter();
-  const [adminId, setAdminId] = useState(null);
+  const [roles, setRoles] = useState(null);
   const [menu, setMenu] = useState(null);
   const navRef = useRef(null);
   const triggerRef = useRef(null);
   const userId = user?.id;
   const openMenu = menu?.pathname === pathname ? menu.id : null;
-  const role = !loading && userId && adminId === userId
-    ? "admin"
-    : user?.user_metadata?.role === "parent" ? "parent" : "student";
-  const groups = getNavigation({ user, role, flags, loading, planResolved, pathname, tier: userTier, isPaid, isPro });
+  const current = !loading && userId && roles?.userId === userId ? roles : null;
+  const accountRole = current?.accountRole ?? null;
+  const role = resolveNavRole({ user, profileRole: current?.profileRole, accountRole });
+  const parentLinking = Boolean(flags.parentLinking);
+  const groups = getNavigation({ user, role, accountRole, flags, loading, planResolved, pathname, tier: userTier, isPaid, isPro });
   const learning = groups.find(group => group.id === "learn");
   const admissions = groups.find(group => group.id === "admissions");
   const more = groups.filter(group => group.id !== "learn" && group.id !== "admissions");
@@ -42,22 +43,28 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
     if (!userId) return undefined;
     let active = true;
 
-    async function readRole() {
+    async function readRoles() {
       try {
-        const { data, error } = await createClient()
-          .from("profiles")
-          .select("role")
-          .eq("id", userId)
-          .maybeSingle();
-        if (active) setAdminId(!error && data?.role === "admin" ? userId : null);
+        const supabase = createClient();
+        const [profile, account] = await Promise.all([
+          supabase.from("profiles").select("role").eq("id", userId).maybeSingle(),
+          parentLinking
+            ? supabase.from("account_roles").select("role").eq("user_id", userId).maybeSingle()
+            : null,
+        ]);
+        if (active) setRoles({
+          userId,
+          profileRole: profile.error ? null : profile.data?.role,
+          accountRole: account && !account.error ? account.data?.role : null,
+        });
       } catch {
-        if (active) setAdminId(null);
+        if (active) setRoles(null);
       }
     }
 
-    readRole();
+    readRoles();
     return () => { active = false; };
-  }, [userId]);
+  }, [userId, parentLinking]);
 
   useEffect(() => {
     if (!openMenu) return undefined;
@@ -161,7 +168,7 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
     );
   }
 
-  const primary = getPrimaryDestination({ user, role, flags });
+  const primary = getPrimaryDestination({ user, role, accountRole, flags });
 
   return (
     <>

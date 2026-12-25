@@ -49,6 +49,9 @@ Sljedećih osam ruta zahtijeva oba AI/agent flaga:
 
 `PARENT_PORTAL_ENABLED` može otvoriti samo autentificirani popis postojećih linkova i njihovo brisanje kroz GET/DELETE `/api/parent/children`. POST `/api/parent/children` i GET `/api/parent/child-dashboard/[childId]` uvijek vraćaju 503 `PARENT_LINKING_V2_NOT_IMPLEMENTED`; postavljanje oba parent env flaga ne može ih aktivirati.
 
+> Ažurirano 2026-12-25: `PARENT_PORTAL_ENABLED` i `PARENT_LINKING_V2_ENABLED` zajedno uključuju
+> i obiteljski račun. Redoslijed uključivanja: [OBITELJSKI_RACUN.md](../OBITELJSKI_RACUN.md).
+
 ## Release zabrane
 
 - Billing flagovi ne smiju se uključiti prije prolaska `BIL-P0-01` Phase 1 acceptance gatea.
