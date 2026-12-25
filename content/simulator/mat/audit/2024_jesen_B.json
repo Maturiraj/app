@@ -1,8 +1,0 @@
-{
-  "auditedAt": "2026-05-21",
-  "auditSource": "MAT B (osnovna razina, jesenski rok 2024., D-S068)",
-  "auditStatus": "verified-full-max-pakG-qtext-resolved",
-  "auditBy": "Daniel+Claude (Pak G+H+I+F-MAX + P1 + PakG cross-check + q-tekst audit)",
-  "verified": "pdf+kljuc+vision+pedagogy-maximum+geometry+verbatim-key+qtext-verified",
-  "notes": "Pak G q-tekst audit: 20/20 MC q-tekstovi cross-verified s PDF (D-S068). 10/10 SA q-tekstovi cross-verified. Nije bilo P0 razlika. Sim Q26,2 koristi supstituirani oblik f(x) = −x² − 2x + 1 (a = −1 iz Q26,1), PDF kaže 'f' generičko — semantički identično. math_lint: 0, pedagogy_scanner: 0 P0/P1/P2."
-}

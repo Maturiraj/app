@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "appBase": "0d2bb0d3be7b37f99e18130b8d4906dbda3b8e5f",
+  "contractVersion": "plan-v1",
+  "audioRelease": "eng-audio-v1",
+  "migrationOrder": [
+    "supabase/migrations/20260401000000_profiles_bootstrap.sql",
+    "supabase/migrations/20260405000000_checklist.sql",
+    "supabase/migrations/20260406000000_add_plan_type.sql",
+    "supabase/migrations/20260406120000_activity_events.sql",
+    "supabase/migrations/20260407000000_parent_children.sql",
+    "supabase/migrations/20260407000001_parent_preferences.sql",
+    "supabase/migrations/20260407000002_add_email_reminders.sql",
+    "supabase/migrations/20260416000000_chapter_progress.sql",
+    "supabase/migrations/20260418000000_discere_paywall.sql",
+    "supabase/migrations/20260418000001_prijemni_fakulteti_studiji.sql",
+    "supabase/migrations/20260418000002_prijemni_seed.sql",
+    "supabase/migrations/20260418_analytics_events.sql",
+    "supabase/migrations/20260419000000_prijemni_events_studij_id.sql",
+    "supabase/migrations/20260419000001_prijemni_events_rls_indexes.sql",
+    "supabase/migrations/20260419000002_reminders.sql",
+    "supabase/migrations/20260419000003_user_prijemni_scores.sql",
+    "supabase/migrations/20260419000004_prijemni_staging_audit.sql",
+    "supabase/migrations/20260419000005_profiles_role.sql",
+    "supabase/migrations/20260419000006_user_compare_sets.sql",
+    "supabase/migrations/20260419_ab_tests.sql",
+    "supabase/migrations/20260420000007_push_subscriptions.sql",
+    "supabase/migrations/20260420000008_medicinar_mode.sql",
+    "supabase/migrations/20260420000009_predmet_progress_triggers.sql",
+    "supabase/migrations/20260420000010_parent_medicinar_rls.sql",
+    "supabase/migrations/20260421000011_target_archive_cols.sql",
+    "supabase/migrations/20260426_onboarding_ab.sql",
+    "supabase/migrations/20260627000000_sim_progress.sql",
+    "supabase/migrations/20260627010000_discere_sim_state.sql",
+    "supabase/migrations/20260715010000_profile_entitlement_guard.sql",
+    "supabase/migrations/20260715020000_parent_consent_v2.sql",
+    "supabase/migrations/20260715030000_stripe_webhook_events.sql",
+    "supabase/migrations/20260718000000_fix_scores_rls.sql",
+    "supabase/migrations/20260718000001_fix_push_rls.sql",
+    "supabase/migrations/20260718000002_active_user_plan_invoker.sql",
+    "supabase/migrations/20260718000003_subscriptions_full_unique.sql",
+    "supabase/migrations/20260721000000_game_mode_hrv.sql",
+    "supabase/migrations/20260722000000_ai_rate_limit.sql",
+    "supabase/migrations/20260722010000_ai_rate_limit_atomic.sql",
+    "supabase/migrations/20260920000000_sim_progress_percentile_idx.sql",
+    "supabase/migrations/20260922000000_ai_usage_ledger.sql",
+    "supabase/migrations/20260922000001_sim_progress_attempt_id.sql",
+    "supabase/migrations/20260922010000_sim_progress_rls_insert_only.sql",
+    "supabase/migrations/20261119163143_admin_overview_metrics.sql",
+    "supabase/migrations/20261119164003_admin_operations.sql"
+  ],
+  "modules": {
+    "administracija": {
+      "baseCommit": "efd1f9f9848d7741eaa8cda2f1c09e08d9379208",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "agent-ops": {
+      "baseCommit": "f990363af678cad47dc9a1a39517cf4b196c1469",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "ai-agenti": {
+      "baseCommit": "3c173d72856ade6130f4486410dfd851f2791505",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "ai-profesor": {
+      "baseCommit": "cd0b96fdeeff0f8d724d2e90e6144866812b6cd2",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "app": {
+      "baseCommit": "0d2bb0d3be7b37f99e18130b8d4906dbda3b8e5f",
+      "pathCommits": {
+        "app/components/AnalyticsInitializer.jsx": "c3c95f04fdd6653cde05b5f82acb44f7e861d5b1",
+        "app/layout.jsx": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
+        "components/layout/Nav.jsx": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
+        "components/layout/Nav.module.css": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
+        "components/layout/NavUserChip.jsx": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c",
+        "components/layout/navigation.js": "19c03f54eb50ece5dd00f0d15322e4af4eb07b2c"
+      },
+      "deleted": []
+    },
+    "atlas": {
+      "baseCommit": "5f1b0250ea75a7bc885d7213ace97c7ed63f4856",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "checklist": {
+      "baseCommit": "8118cddfc64844b3d476ef4b630ea84b751fefa2",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "dashboard": {
+      "baseCommit": "f855ac0867fa279f5c48640fabf3bbd0f62cccb7",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "formule": {
+      "baseCommit": "34ab26d057f2a2d98f12e4e2ca2651378979a2ab",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "game": {
+      "baseCommit": "3d3e2c20ba2b24f0dbd30444c0a1409b3901b7cc",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "ispiti": {
+      "baseCommit": "aab773f711388dd622a4a03d9514ac6ac474c3e3",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "kalkulator": {
+      "baseCommit": "084148a42884ec9ba3272b840345714811b29401",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "maturiraj-eng-audio": {
+      "baseCommit": "22f02594fb34e1f1d5f75d2a03fd0a3e8d2f820a",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "medicinar": {
+      "baseCommit": "3f71ecde16bf0231d3351c2f0200d45c5a875b7f",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "naslovnica": {
+      "baseCommit": "0e0eaa7fb50b3d2df0e8800d45521765cedf440e",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "plan-ucenja": {
+      "baseCommit": "172b6f3d938ab3fe02be1f8ddd206c11cfdb0454",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "preloader": {
+      "baseCommit": "dd254cbc84c3d70064868defcf6ce95dbac65533",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "pretplate": {
+      "baseCommit": "afed12564bdba49b0c6e422b9d0b4413496ba35f",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "prijemni": {
+      "baseCommit": "33f230205fb2ba82a538694ed09238e9e672c989",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "racuni": {
+      "baseCommit": "8a4a3abab8c6d400e08638e3d1931ab3a84f7e41",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "roditelji": {
+      "baseCommit": "a9d5881330c376a579948ca0906ab0e8e84ba5d1",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "sadrzaj": {
+      "baseCommit": "99a08a233dfc57d9507c5e089ef43b25f6e3db56",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "server": {
+      "baseCommit": "938307826c0733a358bc7dd252bcb8b0e38a28e4",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "skripte": {
+      "baseCommit": "1c15156fa0ebadb9070896d13e9b1797ee182e24",
+      "pathCommits": {},
+      "deleted": []
+    },
+    "termini": {
+      "baseCommit": "20e7e5522d93a12a5e384313f5bdd745f09f6549",
+      "pathCommits": {},
+      "deleted": []
+    }
+  }
+}
