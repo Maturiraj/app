@@ -1776,6 +1776,7 @@
     },
     "skripte": {
       "identityPaths": [
+        "__tests__/skripte/kemija-viewer.test.jsx",
         "app/skripte/components/NavLoadingBar.jsx",
         "app/skripte/data.js",
         "app/skripte/data/eng/index.js",
