@@ -1,9 +1,13 @@
 // proxy.js  <- ide u ROOT projekta (uz next.config.js)
 // (Next.js nova konvencija — zamjenjuje middleware.js. Logika preuzeta iz middleware.js.)
 
+import { isDevBypass as matchesDevBypass } from '@/lib/auth/devBypass'
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import { getEffectiveTier, isPaidTier, isProTier } from '@/lib/billing/getEffectiveTier'
+import { isParentLinkingV2Enabled } from '@/lib/config/featureFlags'
+import { safeRedirect } from '@/lib/auth/redirects'
+import { mergeFamilyTier } from '@/lib/family/familyTier'
 
 export async function proxy(request) {
   let supabaseResponse = NextResponse.next({ request })
@@ -36,7 +40,7 @@ export async function proxy(request) {
   // /sim/sociologija.html je staticki asset koji se ucitava u iframe iza PlanGatea, ali je
   // izravno dohvatljiv URL-om, a u izvoru nosi sva pitanja, kljuceve i obrazlozenja. Kao i
   // /discere, trazi barem prijavu; tier se provodi u aplikaciji (DISCERE_CONFIG).
-  const authRequired = ['/plan-ucenja/dashboard', '/game', '/dashboard', '/sim/sociologija.html']
+  const authRequired = ['/plan-ucenja/dashboard', '/game', '/dashboard', '/sim/sociologija.html', '/obitelj', '/odabir-uloge', '/racun']
   const isAuthRequired = authRequired.some(route =>
     request.nextUrl.pathname.startsWith(route)
   )
@@ -68,8 +72,7 @@ export async function proxy(request) {
   // Dev bypass — owner email zaobilazi SAMO paid gate, nikad Pro rute.
   // Pro rute moraju ostati usklađene sa serverskim guardom (requirePro → getUserTier),
   // koji bypass ne poznaje; inače se stranica otvori, a njezini AI pozivi vraćaju 403.
-  const isDevBypass = !!process.env.DEV_BYPASS_EMAIL && !!user?.email
-    && user.email === process.env.DEV_BYPASS_EMAIL
+  const isDevBypass = matchesDevBypass(user?.email, process.env.DEV_BYPASS_EMAIL)
 
   // Tier se čita najviše jednom po zahtjevu (isti helper kao useAuth i requirePro).
   let effectiveTier = null
@@ -82,6 +85,10 @@ export async function proxy(request) {
       .single()
 
     effectiveTier = getEffectiveTier(profile)
+    if (effectiveTier !== 'pro' && isParentLinkingV2Enabled()) {
+      const { data: familyPlan } = await supabase.rpc('get_my_family_plan')
+      effectiveTier = mergeFamilyTier(effectiveTier, familyPlan)
+    }
     return effectiveTier
   }
 
@@ -122,16 +129,22 @@ export async function proxy(request) {
     }
   }
 
-  // ── Roditeljski portal — samo admin (DEV_BYPASS_EMAIL) za sada ──
-  // TODO: otvoriti za role=parent korisnike kad bude spreman za produkciju
-  const isRoditeljiAppRoute =
-    request.nextUrl.pathname.startsWith('/roditelji/') &&
-    request.nextUrl.pathname !== '/roditelji'
-  if (isRoditeljiAppRoute) {
-    const isAdmin = process.env.DEV_BYPASS_EMAIL && user?.email === process.env.DEV_BYPASS_EMAIL
-    if (!isAdmin) {
+  // ── Roditeljski portal — uloga računa 'parent' ──────────────────
+  // Ovo bira samo sučelje: podatke djeteta štite RLS i consent v2.
+  if (request.nextUrl.pathname.startsWith('/roditelji/')) {
+    let target = null
+    if (!isParentLinkingV2Enabled()) target = '/'
+    else if (!user) target = '/prijava'
+    else {
+      const { data: account } = await supabase
+        .from('account_roles').select('role').eq('user_id', user.id).maybeSingle()
+      if (account?.role !== 'parent') target = '/dashboard'
+    }
+    if (target) {
       const url = request.nextUrl.clone()
-      url.pathname = '/'
+      url.search = ''
+      if (target === '/prijava') url.searchParams.set('redirect', request.nextUrl.pathname)
+      url.pathname = target
       return NextResponse.redirect(url)
     }
   }
@@ -145,16 +158,10 @@ export async function proxy(request) {
   const authRoutes = ['/prijava', '/registracija']
   if (authRoutes.includes(request.nextUrl.pathname) && user) {
     const url = request.nextUrl.clone()
-    const redirectRaw = request.nextUrl.searchParams.get('redirect')
-    const redirect =
-      redirectRaw &&
-      redirectRaw.startsWith('/') &&
-      !redirectRaw.startsWith('//') &&
-      !redirectRaw.startsWith('/\\')
-        ? redirectRaw
-        : '/dashboard'
-    url.pathname = redirect
+    const redirect = safeRedirect(request.nextUrl.searchParams.get('redirect'))
+    url.pathname = '/auth/nastavi'
     url.search = ''
+    url.searchParams.set('redirect', redirect)
     return NextResponse.redirect(url)
   }
 

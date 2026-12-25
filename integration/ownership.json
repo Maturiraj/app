@@ -257,6 +257,7 @@
         "app/components copy/landing/ScrollToTopButton.js": "legacy-or-temporary",
         "docs/AUDIT_APLIKACIJE_2026-07-16.md": "local-documentation",
         "docs/AUDIT_P0_FIXES.md": "local-documentation",
+        "docs/OBITELJSKI_RACUN.md": "local-documentation",
         "docs/STAGING_T1_APPLY.md": "local-documentation",
         "docs/remediation/FEATURE_FLAGS.md": "local-documentation",
         "docs/remediation/PHASE_0_BASELINE.md": "local-documentation",
