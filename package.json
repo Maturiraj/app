@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "dev:optimized": "cross-env NODE_OPTIONS=\"--max-old-space-size=4096\" next dev",
-    "build": "next build",
+    "build": "node scripts/integration/sastavi.mjs && next build",
+    "sastavi": "node scripts/integration/sastavi.mjs",
+    "provjera": "node scripts/integration/provjera.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

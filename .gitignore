@@ -43,7 +43,6 @@ next-env.d.ts
 # one-off dev/debug artifacts in repo root — scripts, dumps, backups (not for history)
 /_*
 !/__tests__/
-!/__tests__/**
 
 # logs
 *.log
@@ -61,4 +60,6 @@ next-env.d.ts
 # figure-audit PDFs and renders (large, regenerable, not for history)
 _audit/
 .worktrees/
+.claude/worktrees/
+.sastav/
 scripts/agent-benchmark/runs/

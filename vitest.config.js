@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import react from '@vitejs/plugin-react';
@@ -13,6 +13,8 @@ export default defineConfig({
     // ('**/*.{test,spec}.?(c|m)[jt]s?(x)') već pokriva __tests__/** (uključujući
     // __tests__/mat-simulator) i k tome .test.mjs/.cjs te testove kolocirane uz modul.
     // Eksplicitan popis ih je tiho izostavljao — test bi prestao biti pokretan, a npm test zelen.
+    // Worktreeovi agenata imaju vlastite kopije testova.
+    exclude: [...configDefaults.exclude, '.worktrees/**', '.claude/worktrees/**'],
     globals: true,
     // 70 dinamičkih importa ispita: na hladnom vite cacheu (CI) transformacija
     // premaši zadanih 5 s, pa suite pada bez promjene koda.
