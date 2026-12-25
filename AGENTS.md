@@ -30,6 +30,16 @@ Nakon spajanja PR-a u modulu: `npm run sastavi -- --zakljucaj ispiti`, zatim `np
 - Radi na grani `feat/`, `fix/` ili `chore/`. Ne spajaj i ne objavljuj bez izričitog zahtjeva.
 - Predaja sadrži promijenjene datoteke, rezultat provjera i otvorena pitanja.
 
+## Manje tokena
+
+- Prvo skripta, zatim model. PR-ove i CI pokazuje `npm run stanje -- --novo`, testove `npm run provjera`, vlasnika `integration/ownership.json`. Ne čitaj cijeli zapisnik CI-ja.
+- Pretraživanje preko `.rgignore` preskače sadržaj skripti, ispite i arhivu. Kad mijenjaš sadržaj ili dijeljenu komponentu koju on koristi, dodaj `--no-ignore` i usku putanju.
+- Najprije popis datoteka (`rg -l`), zatim potreban raspon redaka. Datoteke sadržaja veće su od 500 KB, ne otvaraj ih cijele.
+- Manji model za traženje i omeđene izmjene. Veći za arhitekturu i osjetljiva područja, ili kad manji jednom padne.
+- Posao koji se treći put ponavlja istim uputama postaje skripta.
+- Novi zadatak počni u novom razgovoru, iz predaje od najviše 20 redaka.
+- `npm run potrosnja` jednom tjedno pokazuje što najviše puni kontekst.
+
 ## Pravila koja vrijede svugdje
 
 - Rješenja ispita ne idu u klijentski kod ni u `content/`. Kad nisi siguran, polje je tajno. Detalji su u `docs/ADR-001-ispitni-podaci.md` modula `ispiti`.

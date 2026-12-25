@@ -25,9 +25,9 @@ const WORK = path.join(ROOT, '.sastav')
 const STATE = path.join(WORK, 'stanje.json')
 const REMOTE = process.env.MODULI_URL || 'https://github.com/Maturiraj'
 // Datoteke koje pripadaju samom app repozitoriju, a nisu upisane u ownership.json.
-const APP_ONLY = ['integration/', 'scripts/integration/', '.github/', '.claude/', 'AGENTS.md', 'CLAUDE.md']
+const APP_ONLY = ['integration/', 'scripts/integration/', '.github/', '.claude/', 'AGENTS.md', 'CLAUDE.md', '.rgignore']
 // Datoteke koje modul drži za sebe i nikad ne ulaze u sastav.
-const MODULE_ONLY = ['README.md', 'AGENTS.md', 'CLAUDE.md', '.gitignore', '.github/', '.claude/']
+const MODULE_ONLY = ['README.md', 'AGENTS.md', 'CLAUDE.md', '.gitignore', '.rgignore', '.github/', '.claude/']
 const MARK = ['# >>> sastav modula', '# <<< sastav modula']
 
 const fail = (message) => { throw new Error(message) }

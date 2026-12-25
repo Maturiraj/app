@@ -13,7 +13,7 @@ import sys
 from compose import find_owner, map_owners, map_prefixes, parse_json
 
 # Repository housekeeping that is never imported into app.
-HOUSEKEEPING = ("README.md", "AGENTS.md", "CLAUDE.md", ".gitignore", ".github/")
+HOUSEKEEPING = ("README.md", "AGENTS.md", "CLAUDE.md", ".gitignore", ".rgignore", ".github/", ".claude/")
 
 
 def violations(manifest, module, paths):
