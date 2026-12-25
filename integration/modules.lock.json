@@ -210,11 +210,16 @@
     "skripte": {
       "baseCommit": "14477f48464faf5b28ab668795a4924c9d517321",
       "pathCommits": {
+        "__tests__/skripte/kemija-viewer.test.jsx": "831590857b83da8c9806a691f215d9d128812cad",
         "app/skripte/data/eng/niza/poglavlje10.js": "a4aa056441533a6df3f4367be569a70dfb34f13a",
         "app/skripte/data/eng/visa/poglavlje17.js": "a4aa056441533a6df3f4367be569a70dfb34f13a",
-        "app/skripte/data/hrv-components/poglavlje28.jsx": "a4aa056441533a6df3f4367be569a70dfb34f13a"
+        "app/skripte/data/hrv-components/poglavlje28.jsx": "a4aa056441533a6df3f4367be569a70dfb34f13a",
+        "app/skripte/data/index.js": "831590857b83da8c9806a691f215d9d128812cad",
+        "app/skripte/wiewers/kem/KemijaViewer.jsx": "831590857b83da8c9806a691f215d9d128812cad"
       },
-      "deleted": []
+      "deleted": [
+        "app/skripte/data/index.js"
+      ]
     },
     "termini": {
       "baseCommit": "46511fc2dbbee76a2911b0c92e9372c8d2cc408f",
