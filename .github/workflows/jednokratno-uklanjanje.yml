@@ -1,0 +1,35 @@
+# Jednokratno: ova se grana ne spaja. Rezultat ide na granu chore/ukloni-kopije-modula.
+name: Jednokratno uklanjanje kopija
+
+on:
+  push:
+    branches: [chore/jednokratno-uklanjanje]
+
+permissions:
+  contents: write
+
+jobs:
+  ukloni:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e58a373d3c2a2cb3702e57771bdf5b882966f046
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ukloni kopije i zaključaj module
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/integration/sastavi.mjs --ukloni-kopije
+          git commit -qm "chore: remove module copies from app"
+          args=$(node -e 'console.log(Object.keys(require("./integration/modules.lock.json").modules).filter(m => m !== "app" && m !== "agent-ops").map(m => "--zakljucaj " + m).join(" "))')
+          node scripts/integration/sastavi.mjs $args
+          git add integration
+          git commit -qm "chore: pin modules to their main branches"
+          test "$(git rev-parse 'HEAD^{tree}')" = dc739f2c81effb362a5a7640090cef0fd768b515
+          git push origin HEAD:refs/heads/chore/ukloni-kopije-modula
