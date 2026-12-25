@@ -47,15 +47,26 @@ create table public.family_invites (
 );
 create index idx_family_invites_family on public.family_invites(family_id);
 
+-- Trag izrade poziva za dnevnu granicu. Odvojen od family_invites jer se pozivi
+-- i obitelji brišu, a granica (i slanje emailova) ne smije se time poništiti.
+create table public.family_invite_log (
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index idx_family_invite_log on public.family_invite_log(user_id, created_at);
+
+alter table public.family_invite_log enable row level security;
 alter table public.account_roles   enable row level security;
 alter table public.family_accounts enable row level security;
 alter table public.family_members  enable row level security;
 alter table public.family_invites  enable row level security;
 
-revoke all on public.account_roles, public.family_accounts, public.family_members, public.family_invites
+revoke all on public.account_roles, public.family_accounts, public.family_members, public.family_invites,
+  public.family_invite_log
   from public, anon, authenticated;
 grant select on public.account_roles to authenticated;
-grant all on public.account_roles, public.family_accounts, public.family_members, public.family_invites
+grant all on public.account_roles, public.family_accounts, public.family_members, public.family_invites,
+  public.family_invite_log
   to service_role;
 
 create policy "account_roles_read_own" on public.account_roles for select
@@ -135,17 +146,22 @@ begin
   perform 1 from public.family_accounts f where f.id = v_family for update;
   delete from public.family_invites i
    where i.family_id = v_family and i.status = 'pending' and i.expires_at <= now();
-  if (select count(*) from public.family_invites i
-       where i.family_id = v_family and i.status = 'pending') >= 5 then
+  delete from public.family_invite_log l
+   where l.user_id = v_user and l.created_at < now() - interval '1 day';
+  if (select count(*) from public.family_invite_log l where l.user_id = v_user) >= 10
+     or (select count(*) from public.family_invites i
+          where i.family_id = v_family and i.status = 'pending') >= 5 then
     raise exception 'FAMILY_TOO_MANY_INVITES';
   end if;
 
+  insert into public.family_invite_log (user_id) values (v_user);
   insert into public.family_invites (family_id, created_by, role, token_hash)
   values (v_family, v_user, case v_role when 'parent' then 'student' else 'parent' end,
           public.family_token_hash(v_token))
   returning * into v_invite;
 
   return jsonb_build_object('id', v_invite.id, 'role', v_invite.role,
+                            'inviter_name', public.family_display_name(v_user),
                             'token', v_token, 'expires_at', v_invite.expires_at);
 end $$;
 

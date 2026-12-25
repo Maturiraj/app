@@ -329,7 +329,7 @@ describe('Parent linking UI containment', () => {
     const manager = readSource('components/obitelj/FamilyManager.jsx')
 
     expect(page).toContain('<FamilyManager')
-    expect(manager).toContain("familyFetch('/api/family/invites', { method: 'POST' })")
+    expect(manager).toContain("familyFetch('/api/family/invites', { method: 'POST',")
     for (const source of [page, manager]) {
       expect(source).not.toContain('.from(')
       expect(source).not.toContain('supabase')

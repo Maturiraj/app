@@ -39,7 +39,7 @@ export async function proxy(request) {
   // /sim/sociologija.html je staticki asset koji se ucitava u iframe iza PlanGatea, ali je
   // izravno dohvatljiv URL-om, a u izvoru nosi sva pitanja, kljuceve i obrazlozenja. Kao i
   // /discere, trazi barem prijavu; tier se provodi u aplikaciji (DISCERE_CONFIG).
-  const authRequired = ['/plan-ucenja/dashboard', '/game', '/dashboard', '/sim/sociologija.html', '/obitelj', '/odabir-uloge']
+  const authRequired = ['/plan-ucenja/dashboard', '/game', '/dashboard', '/sim/sociologija.html', '/obitelj', '/odabir-uloge', '/racun']
   const isAuthRequired = authRequired.some(route =>
     request.nextUrl.pathname.startsWith(route)
   )

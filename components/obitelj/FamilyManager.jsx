@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { familyFetch } from '@/lib/family/client'
 import { INVITE_PREFIX } from '@/lib/auth/redirects'
-import { ErrorNote, button, ghost, muted, small } from './ui'
+import { ErrorNote, button, ghost, input, muted, small } from './ui'
 
 const ROLE = { parent: 'Roditelj', student: 'Student' }
 
@@ -12,6 +12,7 @@ export default function FamilyManager({ onChange }) {
   const [family, setFamily] = useState(null)
   const [link, setLink] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
@@ -37,8 +38,11 @@ export default function FamilyManager({ onChange }) {
   }
 
   const createInvite = () => run(async () => {
-    const invite = await familyFetch('/api/family/invites', { method: 'POST' })
-    setLink({ id: invite.id, url: `${window.location.origin}${INVITE_PREFIX}${invite.token}` })
+    const to = email.trim()
+    const invite = await familyFetch('/api/family/invites', { method: 'POST', body: { email: to } })
+    if (to && !invite.emailed) setError('Email nije poslan. Pošalji link ručno.')
+    if (invite.emailed) setEmail('')
+    setLink({ id: invite.id, sentTo: invite.emailed ? to : null, url: `${window.location.origin}${INVITE_PREFIX}${invite.token}` })
     setCopied(false)
   })
   const cancelInvite = id => run(async () => {
@@ -95,16 +99,20 @@ export default function FamilyManager({ onChange }) {
 
       {link && (
         <div style={{ margin: '14px 0' }}>
-          <p style={muted}>Pošalji ovaj link osobi koju pozivaš. Prikazuje se samo sada, vrijedi 7 dana i može se iskoristiti jednom.</p>
+          <p style={muted}>{link.sentTo && <strong style={{ color: 'var(--text)' }}>Poslano na {link.sentTo}. </strong>}Pošalji ovaj link osobi koju pozivaš. Prikazuje se samo sada, vrijedi 7 dana i može se iskoristiti jednom.</p>
           <input readOnly value={link.url} aria-label="Link poziva" onFocus={e => e.target.select()}
-            style={{ width: '100%', boxSizing: 'border-box', padding: '11px 12px', borderRadius: 11, border: '1px solid rgba(255,255,255,.12)', background: 'rgba(255,255,255,.04)', color: 'var(--text)', fontSize: 12, marginBottom: 8 }} />
+            style={{ ...input, fontSize: 12 }} />
           <button style={ghost} onClick={copy}>{copied ? 'Kopirano ✓' : 'Kopiraj link'}</button>
         </div>
       )}
 
-      <button style={{ ...button, marginTop: 14 }} disabled={busy} onClick={createInvite}>
-        {busy ? 'Učitavanje…' : `Pozovi ${invitee}`}
-      </button>
+      <form onSubmit={e => { e.preventDefault(); createInvite() }} style={{ marginTop: 14 }}>
+        <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="off"
+          aria-label={`Email ${invitee} (nije obavezno)`} placeholder={`Email ${invitee} (nije obavezno)`} style={input} />
+        <button type="submit" style={button} disabled={busy}>
+          {busy ? 'Učitavanje…' : email.trim() ? 'Pošalji poziv emailom' : `Izradi link za ${invitee}`}
+        </button>
+      </form>
     </div>
   )
 }

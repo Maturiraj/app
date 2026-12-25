@@ -100,7 +100,7 @@ function PrijavaContent() {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '24px 20px',
+      padding: '88px 20px 24px', // mjesto za fiksnu navigaciju
       background: 'radial-gradient(ellipse at 20% 0%, rgba(75,123,255,.14), transparent 30%), radial-gradient(ellipse at 80% 10%, rgba(124,92,252,.10), transparent 26%), var(--bg)',
     }}>
       <div style={{

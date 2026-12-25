@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/layout/Footer";
-import { useAuth } from "@/lib/hooks/useAuth";
+import { isParentLinkingV2Enabled } from "@/lib/config/featureFlags";
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 const IcoDashboard = () => (
@@ -165,8 +165,9 @@ export default function RoditeljiPage() {
     return () => obs.disconnect();
   }, []);
 
-  const { isPro } = useAuth()
-  const goRoditelji = () => router.push(isPro ? "/roditelji/pregled" : "/pro");
+  // Portal je dostupan svakom roditelju; proxy vodi neprijavljene na prijavu, a
+  // studente na njihovu nadzornu ploču. Dok portal nije uključen, vodi na ponudu.
+  const goRoditelji = () => router.push(isParentLinkingV2Enabled() ? "/roditelji/pregled" : "/pro");
   const goPlan = () => router.push("/pro");
 
   return (

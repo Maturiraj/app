@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useAuth } from '@/lib/hooks/useAuth'
 import { useParentContext } from '@/lib/roditelji/parentContext'
 import { childScore, childStatus } from '@/lib/roditelji/roditeljiUtils'
 import { createClient } from '@/lib/supabase/client'
@@ -51,6 +52,7 @@ export default function ParentShell({ children }) {
   const router   = useRouter()
   const { parent, djeca, activeChild, activeChildId, setActiveChildId, loading, error, refetch } = useParentContext()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const { isPro } = useAuth()
 
   const totalUnread = djeca.flatMap(c => (c.obavijesti || []).filter(o => !o.read)).length
 
@@ -133,7 +135,7 @@ export default function ParentShell({ children }) {
           <div className="r-pnav-logo">
             <span>Maturiraj</span>
             <div className="r-pnav-dot" />
-            <span className="r-badge r-b-gold" style={{ fontSize: 10, marginLeft: 2 }}>Roditelji PRO</span>
+            <span className="r-badge r-b-gold" style={{ fontSize: 10, marginLeft: 2 }}>Roditelji{isPro && ' PRO'}</span>
           </div>
 
           <div className="r-pnav-tabs">
@@ -146,6 +148,7 @@ export default function ParentShell({ children }) {
           </div>
 
           <div className="r-pnav-right">
+            <Link href="/roditelji/povezi" className="r-btn r-bgh r-btn-sm" style={{ fontSize: 12, textDecoration: 'none' }}>Obitelj</Link>
             <Link href="/" className="r-btn r-bgh r-btn-sm" style={{ fontSize: 12, textDecoration: 'none' }}>← Početna</Link>
             <button className="r-btn r-bgh r-btn-sm" style={{ fontSize: 12 }} onClick={handleLogout}>Odjava</button>
             <button className={`r-burger${drawerOpen ? ' open' : ''}`} onClick={() => setDrawerOpen(v => !v)} aria-label="Otvori izbornik" aria-expanded={drawerOpen}>
@@ -167,6 +170,7 @@ export default function ParentShell({ children }) {
             </button>
           ))}
           <div className="r-mdrawer-foot">
+            <Link href="/roditelji/povezi" onClick={() => setDrawerOpen(false)} className="r-btn r-bgh r-btn-sm" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center', marginBottom: 8 }}>Obitelj</Link>
             <Link href="/" className="r-btn r-bgh r-btn-sm" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>← Početna</Link>
             <button className="r-btn r-bgh r-btn-sm" style={{ width: '100%', marginTop: 8 }} onClick={handleLogout}>Odjava</button>
           </div>
@@ -183,7 +187,7 @@ export default function ParentShell({ children }) {
           <div className="r-wrap" style={{ position: 'relative', zIndex: 1 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 28, alignItems: 'center' }} className="r-shero-grid">
               <div>
-                <div className="r-eye" style={{ marginBottom: 9 }}>Roditeljski portal · PRO</div>
+                <div className="r-eye" style={{ marginBottom: 9 }}>Roditeljski portal{isPro && ' · PRO'}</div>
                 <h1 className="r-d3 r-fu" style={{ marginBottom: 6 }}>{heading.h}</h1>
                 {heading.sub && <p style={{ color: 'var(--muted)', fontSize: 13, lineHeight: 1.78, maxWidth: 460 }}>{heading.sub}</p>}
               </div>
@@ -225,10 +229,10 @@ export default function ParentShell({ children }) {
           <div className="r-wrap" style={{ padding: '16px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontFamily: 'var(--fh)', fontSize: 14, fontWeight: 900 }}>Maturiraj</span>
-              <span className="r-badge r-b-gold" style={{ fontSize: 10 }}>PRO Roditelji</span>
+              <span className="r-badge r-b-gold" style={{ fontSize: 10 }}>{isPro && 'PRO '}Roditelji</span>
             </div>
             <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
-              {['🔒 GDPR zaštita', '✓ PRO plan aktivan', '🇭🇷 Hrvatska'].map(t => (
+              {['🔒 GDPR zaštita', ...(isPro ? ['✓ PRO plan aktivan'] : []), '🇭🇷 Hrvatska'].map(t => (
                 <span key={t} style={{ fontSize: 11, color: 'var(--muted)' }}>{t}</span>
               ))}
             </div>

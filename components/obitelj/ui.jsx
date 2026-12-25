@@ -9,6 +9,11 @@ export const ghost = {
   background: 'rgba(255,255,255,.04)', color: 'var(--text)',
 }
 export const small = { ...ghost, width: 'auto', padding: '6px 12px', fontSize: 12, borderRadius: 9 }
+export const input = {
+  width: '100%', boxSizing: 'border-box', padding: '11px 12px', borderRadius: 11, marginBottom: 8,
+  border: '1px solid rgba(255,255,255,.12)', background: 'rgba(255,255,255,.04)',
+  color: 'var(--text)', fontSize: 14, fontFamily: 'var(--fb)',
+}
 export const muted = { fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }
 
 export function Screen({ title, children }) {

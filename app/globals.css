@@ -95,6 +95,8 @@ body.intro-active .nav { display: none; }
 .nav-logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 10px var(--blue); }
 .nav-links { display: flex; align-items: center; gap: 2px; flex: 1; }
 .nl { font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: color .15s, background .15s; background: none; border: none; font-family: var(--fb); padding: 5px 10px; border-radius: 8px; white-space: nowrap; }
+/* Skriven dok cijeli izbornik ne stane u red; mobilni izbornik ga i dalje ima. */
+@media (max-width: 1400px) { .nav-links .nl-wide { display: none; } }
 .nl:hover { color: var(--text); background: rgba(255,255,255,.05); }
 .nav-cta { display: flex; gap: 7px; flex-shrink: 0; }
 .nav-burger { display: none; flex-direction: column; justify-content: center; align-items: center; width: 36px; height: 36px; gap: 5px; background: none; border: 1px solid var(--bdr); border-radius: 9px; cursor: pointer; flex-shrink: 0; margin-left: auto; transition: border-color .2s; }

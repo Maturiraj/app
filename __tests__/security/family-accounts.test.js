@@ -167,6 +167,17 @@ describe('povezivanje', () => {
   })
 })
 
+describe('dnevna granica poziva', () => {
+  it('ne može se zaobići opozivom ni izlaskom iz obitelji', async () => {
+    for (let n = 0; n < 9; n++) {
+      await one(MAMA, 'select public.cancel_family_invite($1)', [(await invite(MAMA)).id])
+    }
+    await one(MAMA, 'select public.remove_family_member($1)', [MAMA])
+    await invite(MAMA)
+    await expect(invite(MAMA)).rejects.toThrow('FAMILY_TOO_MANY_INVITES')
+  })
+})
+
 describe('izlazak i brisanje', () => {
   it('odlaskom studenta nestaju uvid i zajednički plan', async () => {
     await respond(ANA, (await invite(MAMA)).token)

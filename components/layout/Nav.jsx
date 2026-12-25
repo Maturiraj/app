@@ -1,6 +1,6 @@
 ﻿"use client";
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import HeroCountdown from "@/components/landing/HeroCountdown";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +11,7 @@ export default function Nav({ onHome, onPlan, noCountdown = false }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   const go = (path) => { router.push(path); };
   const parentPortalEnabled = isParentPortalEnabled();
@@ -24,6 +25,9 @@ export default function Nav({ onHome, onPlan, noCountdown = false }) {
     return () => window.removeEventListener("scroll", fn);
   }, []);
 
+  // Roditeljski portal ima vlastitu navigaciju na istom mjestu.
+  if (pathname?.startsWith("/roditelji/")) return null;
+
   return (
     <>
       {!noCountdown && <HeroCountdown />}
@@ -35,6 +39,12 @@ export default function Nav({ onHome, onPlan, noCountdown = false }) {
       <div className={`nav-drawer${menuOpen ? " open" : ""}`}>
         {!authLoading && user && (
           <button className="nl" style={{ color: "var(--text)", fontWeight: 700 }} onClick={() => { go("/dashboard"); closeMenu(); }}>🏠 Dashboard</button>
+        )}
+        {!authLoading && user && isParentLinkingV2Enabled() && (
+          <button className="nl" style={{ color: "var(--text)", fontWeight: 600 }} onClick={() => { go("/obitelj"); closeMenu(); }}>👨‍👧 Obitelj</button>
+        )}
+        {!authLoading && user && (
+          <button className="nl" style={{ color: "var(--text)", fontWeight: 600 }} onClick={() => { go("/racun"); closeMenu(); }}>⚙️ Moj račun</button>
         )}
         <button className="nl" style={{ color: "var(--green)", fontWeight: 600 }} onClick={() => { go("/skripte"); closeMenu(); }}>📖 Skripte</button>
         <button className="nl" style={{ color: "var(--gold)", fontWeight: 600 }} onClick={() => { go("/discere"); closeMenu(); }}>⭐ Discere</button>
@@ -84,7 +94,7 @@ export default function Nav({ onHome, onPlan, noCountdown = false }) {
           <button className="nl" style={{ color: "#a78bfa", fontWeight: 600 }} onClick={() => go("/termini")}>📅 Termini</button>
           <button className="nl" style={{ color: "var(--blue)", fontWeight: 600 }} onClick={() => go("/formule")}>📐 Formule</button>
           <button className="nl" style={{ color: "var(--green)", fontWeight: 600 }} onClick={() => go("/checklist")}>✅ Checklist</button>
-          {parentPortalEnabled && <button className="nl" style={{ color: "#c084fc", fontWeight: 600 }} onClick={() => go("/roditelji")}>📊 Za roditelje</button>}
+          {parentPortalEnabled && <button className="nl nl-wide" style={{ color: "#c084fc", fontWeight: 600 }} onClick={() => go("/roditelji")}>📊 Za roditelje</button>}
           <button className="nl" style={{ color: "var(--gold)", fontWeight: 600 }} onClick={() => sc("cijene")}>💎 Cijene</button>
         </div>
 
@@ -282,6 +292,7 @@ function UserPill({ user, go }) {
             { label: "✅ Checklist", path: "/checklist" },
             { label: "⭐ Discere", path: "/discere" },
             ...(isParentPortalEnabled() ? [{ label: "📊 Za roditelje", path: "/roditelji" }] : []),
+            { label: "⚙️ Moj račun", path: "/racun" },
             ...(isParentLinkingV2Enabled() ? [{ label: "👨‍👧 Obitelj", path: "/obitelj" }] : []),
           ].map(({ label, path }) => (
             <button

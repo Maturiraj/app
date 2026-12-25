@@ -15,6 +15,9 @@ import { mergeFamilyTier } from '@/lib/family/familyTier'
 import { POST as respond } from '@/app/api/family/invites/respond/route'
 import { DELETE as removeMember } from '@/app/api/family/route'
 import { proxy } from '@/proxy'
+import { GET as oauthCallback } from '@/app/auth/callback/route'
+import { POST as createInvite } from '@/app/api/family/invites/route'
+import { safeInviterName } from '@/lib/email/familyInvite'
 import { capabilityGate } from '@/lib/agent-core/capabilityGate'
 import { GET as weeklyBriefings } from '@/app/api/cron/medicinar/weekly-briefings/route'
 
@@ -38,7 +41,11 @@ function client({ user = { id: 'u1' }, rows = {}, rpc = { data: null, error: nul
 }
 const role = r => ({ account_roles: { data: r && { role: r }, error: null } })
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  // Ne ovisi o varijablama ljuske ili CI-ja.
+  for (const k of ['PARENT_PORTAL_ENABLED', 'PARENT_LINKING_V2_ENABLED', 'NEXT_PUBLIC_AUTH_PROVIDERS', 'NEXT_PUBLIC_URL', 'RESEND_API_KEY', 'DEV_BYPASS_EMAIL']) vi.stubEnv(k, '')
+})
 afterEach(() => vi.unstubAllEnvs())
 
 describe('safeRedirect', () => {
@@ -120,6 +127,46 @@ describe('obiteljski API', () => {
     const res = await post({ token: TOKEN, decision: 'accept' })
     expect(res.status).toBe(500)
     expect(await res.text()).not.toContain('tajna')
+  })
+})
+
+describe('slanje poziva emailom', () => {
+  const invite = { id: 'i', role: 'student', token: TOKEN, inviter_name: 'Mama <a href=x>evil.hr</a>', expires_at: 'x' }
+  const post = body => createInvite(new Request('http://napadac.hr/api', { method: 'POST', body: JSON.stringify(body) }))
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('šalje link s konfigurirane domene i ne propušta HTML ni domenu iz imena', async () => {
+    enable()
+    vi.stubEnv('RESEND_API_KEY', 'k')
+    vi.stubEnv('NEXT_PUBLIC_URL', 'https://maturiraj.hr')
+    mocks.createClient.mockResolvedValue(client({ rpc: { data: invite, error: null } }))
+    const send = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', send)
+    expect((await (await post({ email: ' dijete@x.hr ' })).json()).data.emailed).toBe(true)
+    const mail = JSON.parse(send.mock.calls[0][1].body)
+    expect(mail.to).toBe('dijete@x.hr')
+    expect(mail.html).toContain('https://maturiraj.hr/obitelj/poziv/' + TOKEN)
+    expect(mail.html).not.toMatch(/evil\.hr|napadac/)
+    expect(safeInviterName('<b>Ana-Marija O\'Žić</b>')).toBe("b Ana-Marija O'Žić b")
+    expect(safeInviterName('123.456')).toBe('Član obitelji')
+  })
+  it('bez ključa ili uz grešku vraća link, a neispravnu adresu odbija prije izrade', async () => {
+    enable()
+    vi.stubEnv('RESEND_API_KEY', '')
+    const c = client({ rpc: { data: invite, error: null } })
+    mocks.createClient.mockResolvedValue(c)
+    expect((await (await post({ email: 'a@x.hr' })).json()).data).toMatchObject({ emailed: false, token: TOKEN })
+    c.rpc.mockClear()
+    expect((await post({ email: 'a@x.hr, b@x.hr' })).status).toBe(400)
+    expect(c.rpc).not.toHaveBeenCalled()
+  })
+})
+
+describe('povezivanje dodatne prijave', () => {
+  it('neuspjeh vraća na /racun, na kanonskoj domeni', async () => {
+    vi.stubEnv('NEXT_PUBLIC_URL', 'https://maturiraj.hr')
+    const res = await oauthCallback(new Request('http://localhost/auth/callback?redirect=%2Fracun&error_code=identity_already_exists'))
+    expect(res.headers.get('location')).toBe('https://maturiraj.hr/racun?error=identity_already_exists')
   })
 })
 
