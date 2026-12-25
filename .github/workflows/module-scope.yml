@@ -43,6 +43,8 @@ jobs:
 
   aplikacija:
     name: Modul radi u aplikaciji
+    # agent-ops nema koda aplikacije.
+    if: github.event.repository.name != 'agent-ops'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -69,10 +71,7 @@ jobs:
         working-directory: app
         env:
           MODULE: ${{ github.event.repository.name }}
-        run: |
-          if [ "$MODULE" != agent-ops ]; then
-            node scripts/integration/sastavi.mjs --modul "$MODULE=../module"
-          fi
+        run: node scripts/integration/sastavi.mjs --modul "$MODULE=../module"
       - name: Testovi
         working-directory: app
         run: node scripts/integration/provjera.mjs
