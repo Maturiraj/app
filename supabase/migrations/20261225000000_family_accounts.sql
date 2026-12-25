@@ -345,6 +345,15 @@ language sql stable security definer set search_path = pg_catalog as $$
   select * from public.family_plan_for_user(auth.uid())
 $$;
 
+-- Za cron: svi članovi kojima Pro dolazi od drugog člana obitelji.
+create function public.family_pro_user_ids() returns setof uuid
+language sql stable security definer set search_path = pg_catalog as $$
+  select m.user_id
+  from public.family_members m
+  cross join lateral public.family_plan_for_user(m.user_id) p
+  where p.plan_type in ('pro', 'pro_god')
+$$;
+
 -- ─── Ovlasti ────────────────────────────────────────────────────────────────
 
 -- Interne funkcije primaju tuđi id, pa ih klijent ne smije zvati.
@@ -352,7 +361,9 @@ revoke all on function public.family_display_name(uuid)   from public, anon, aut
 revoke all on function public.family_token_hash(text)     from public, anon, authenticated;
 revoke all on function public.family_invite_parents(uuid) from public, anon, authenticated;
 revoke all on function public.family_plan_for_user(uuid)  from public, anon, authenticated;
+revoke all on function public.family_pro_user_ids()       from public, anon, authenticated;
 grant execute on function public.family_plan_for_user(uuid) to service_role;
+grant execute on function public.family_pro_user_ids()      to service_role;
 
 revoke all on function public.set_account_role(text)               from public, anon;
 revoke all on function public.create_family_invite()               from public, anon;

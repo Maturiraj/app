@@ -39,5 +39,3 @@ Bez parent flagova nema obiteljskog računa, uloga ni dijeljenja plana. Bez
 
 - Supabase automatski spaja prijave s istim potvrđenim emailom u istog korisnika, zato roditelj
   i student trebaju različite emailove.
-- Zajednički plan još ne vrijedi za `lib/agent-core/capabilityGate.js` ni za tjedni cron
-  `medicinar/weekly-briefings`; oboje čitaju samo vlastiti `profiles.plan_type`.

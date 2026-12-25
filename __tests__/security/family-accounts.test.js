@@ -201,6 +201,9 @@ describe('zajednički plan i izolacija', () => {
     expect(await plan()).toEqual([])
     await pg.query("update public.profiles set pro_expires_at = now() + interval '1 day' where id = $1", [MAMA])
     expect(await plan()).toEqual([{ plan_type: 'pro' }])
+    const { rows } = await pg.query('select public.family_pro_user_ids() as id')
+    expect(rows).toEqual([{ id: ANA }])
+    await expect(as(ANA, 'select public.family_pro_user_ids()')).rejects.toThrow(/permission denied/)
   })
 
   it('klijent ne može čitati tablice ni zvati interne funkcije', async () => {

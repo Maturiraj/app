@@ -15,6 +15,8 @@ import { mergeFamilyTier } from '@/lib/family/familyTier'
 import { POST as respond } from '@/app/api/family/invites/respond/route'
 import { DELETE as removeMember } from '@/app/api/family/route'
 import { proxy } from '@/proxy'
+import { capabilityGate } from '@/lib/agent-core/capabilityGate'
+import { GET as weeklyBriefings } from '@/app/api/cron/medicinar/weekly-briefings/route'
 
 const TOKEN = 'a'.repeat(64)
 const enable = () => {
@@ -137,6 +139,37 @@ describe('zajednički plan', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     mocks.createAdminClient.mockReturnValue(client({ rpc: { data: null, error: { message: 'x' } } }))
     expect(await getUserTier('u1')).toBe('free')
+  })
+})
+
+describe('plan na agentima i cronu', () => {
+  const famPro = { data: [{ plan_type: 'pro', pro_expires_at: null }], error: null }
+  const free = { profiles: { data: { plan_type: 'free' }, error: null } }
+
+  it('agenti priznaju obiteljski Pro, ali operacije ostaju samo adminu', async () => {
+    mocks.createAdminClient.mockReturnValue(client({ rpc: famPro }))
+    expect(await capabilityGate.checkCapability('a', 'planner', client({ rows: free }))).toBe(false)
+    enable()
+    expect(await capabilityGate.checkCapability('b', 'planner', client({ rows: free }))).toBe(true)
+    expect(await capabilityGate.checkCapability('b', 'operations', client({ rows: free }))).toBe(false)
+  })
+
+  it('cron generira pregled i za obiteljski Pro, jednom po korisniku', async () => {
+    enable()
+    vi.stubEnv('CRON_SECRET', 's')
+    const user = id => ({ id, user_target_studiji: [{ studij_id: 'x', active: true }] })
+    const inIds = vi.fn().mockResolvedValue({ data: [user('dijete')] })
+    mocks.createAdminClient.mockReturnValue({
+      from: () => ({ select: () => ({ eq: () => Promise.resolve({ data: [user('platitelj')] }), in: inIds }) }),
+      rpc: vi.fn().mockResolvedValue({ data: ['platitelj', 'dijete'], error: null }),
+    })
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    const res = await weeklyBriefings(new Request('http://x', { headers: { authorization: 'Bearer s' } }))
+    vi.unstubAllGlobals()
+    expect(await res.json()).toMatchObject({ processed: 2 })
+    expect(inIds).toHaveBeenCalledWith('id', ['dijete'])
+    expect(fetchMock.mock.calls.map(c => c[1].headers['X-User-Id'])).toEqual(['platitelj', 'dijete'])
   })
 })
 
