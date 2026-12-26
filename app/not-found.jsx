@@ -8,8 +8,8 @@ export default function NotFound() {
       <h1 style={{ fontSize: 28 }}>Ove stranice nema</h1>
       <p style={{ color: 'var(--muted)' }}>Poveznica je možda stara ili je adresa krivo upisana.</p>
       <p style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-        <Link href="/">Na naslovnicu</Link>
-        <Link href="/skripte">Otvori skripte</Link>
+        <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'underline' }}>Na naslovnicu</Link>
+        <Link href="/skripte" style={{ color: 'var(--blue)', textDecoration: 'underline' }}>Otvori skripte</Link>
       </p>
     </main>
   )

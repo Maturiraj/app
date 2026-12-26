@@ -8,7 +8,7 @@ export default function Error({ reset }) {
       <p style={{ color: 'var(--muted)' }}>Pokušaj ponovno. Ako se greška ponovi, vrati se na naslovnicu.</p>
       <p style={{ display: 'flex', gap: 16, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
         <button type="button" className="btn bp btn-md" onClick={() => reset()}>Pokušaj ponovno</button>
-        <Link href="/">Na naslovnicu</Link>
+        <Link href="/" style={{ color: 'var(--blue)', textDecoration: 'underline' }}>Na naslovnicu</Link>
       </p>
     </main>
   )
