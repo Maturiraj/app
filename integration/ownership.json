@@ -1314,6 +1314,7 @@
     },
     "sadrzaj": {
       "identityPaths": [
+        "__tests__/sadrzaj/mat-figures.test.js",
         "__tests__/sadrzaj/objasnjenja.test.js",
         "__tests__/sadrzaj/sociologija-podaci.test.js",
         "content/bio/exams/2026_ljeto.json",
