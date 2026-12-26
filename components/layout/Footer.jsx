@@ -13,7 +13,7 @@ const PLATFORMA = [
 ];
 
 const PLANOVI = [
-  { label: "Besplatno", sub: "skripte bez registracije" },
+  { label: "Besplatno", sub: "bez računa: prvo poglavlje i probni ispit iz HR, MAT, ENG i SOC; uz račun: sve skripte i službeni ispiti" },
   { label: `${PLANS.starter.name} — ${PLANS.starter.priceLabel}`, sub: "svi predmeti, objašnjenja, plan" },
   { label: `${PLANS.pro.name} — ${PLANS.pro.priceLabel}`, sub: "i statistika i AI" },
 ];
