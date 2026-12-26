@@ -5,6 +5,7 @@ import {
   areFeaturesEnabled,
   isAgentApiEnabled,
   isAiEndpointsEnabled,
+  isGameModeEnabled,
   isBillingCheckoutEnabled,
   isFeatureEnabled,
   isParentLinkingV2Enabled,
@@ -214,5 +215,21 @@ describe('feature flags', () => {
       if (previous === undefined) delete process.env.AI_ENDPOINTS_ENABLED
       else process.env.AI_ENDPOINTS_ENABLED = previous
     }
+  })
+})
+
+// U pregledniku postoje samo vrijednosti koje Next ugradi na mjesto doslovnog
+// process.env.X, pa poziv bez argumenta ne smije ići kroz dinamički env[flag].
+describe.each([
+  [isAiEndpointsEnabled, 'AI_ENDPOINTS_ENABLED'],
+  [isGameModeEnabled, 'GAME_MODE_ENABLED'],
+])('zastavice čitljive u klijentu: %o', (enabled, name) => {
+  it('čita doslovnu varijablu i ostaje zatvorena bez "true"', () => {
+    expect(String(enabled)).toContain(`process.env.${name}`)
+    vi.stubEnv(name, 'true')
+    expect(enabled()).toBe(true)
+    vi.stubEnv(name, '1')
+    expect(enabled()).toBe(false)
+    vi.unstubAllEnvs()
   })
 })
