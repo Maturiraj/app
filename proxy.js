@@ -180,7 +180,11 @@ export async function proxy(request) {
 
   // ── Admin pragovi — zahtijeva prijavu ──────────────────────────
   if (under('/admin-pragovi') && !user) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const url = request.nextUrl.clone()
+    url.pathname = '/prijava'
+    url.search = ''
+    url.searchParams.set('redirect', request.nextUrl.pathname + request.nextUrl.search)
+    return NextResponse.redirect(url)
   }
 
   // ── Auth rute — prijavljeni korisnici → /dashboard (poštuj ?redirect=) ─

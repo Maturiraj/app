@@ -24,6 +24,7 @@ function visit(pathname) {
   Object.defineProperty(request, 'nextUrl', {
     value: Object.assign(new URL('https://maturiraj.hr/'), {
       clone: () => new URL('https://maturiraj.hr/'),
+      search: '',
     }),
   })
   Object.defineProperty(request.nextUrl, 'pathname', { value: pathname })
@@ -85,5 +86,14 @@ describe('adrese s nastavkom slike', () => {
     const response = await visit(path)
     expect(response.status).toBe(200)
     expect(response.headers.get('location')).toBeNull()
+  })
+})
+
+describe('stranica pragova', () => {
+  it('neprijavljenog šalje na /prijava i pamti odredište', async () => {
+    session.user = null
+    const location = new URL((await visit('/admin-pragovi')).headers.get('location'))
+    expect(location.pathname).toBe('/prijava')
+    expect(location.searchParams.get('redirect')).toBe('/admin-pragovi')
   })
 })
