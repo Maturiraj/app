@@ -6,8 +6,19 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import { getEffectiveTier, isPaidTier, isProTier } from '@/lib/billing/getEffectiveTier'
 import { isParentLinkingV2Enabled } from '@/lib/config/featureFlags'
-import { safeRedirect } from '@/lib/auth/redirects'
+import { PARENT_HOME, safeRedirect } from '@/lib/auth/redirects'
 import { mergeFamilyTier } from '@/lib/family/familyTier'
+
+// Roditelj samo ako to piše u account_roles i račun nije administratorski.
+async function isParentAccount(supabase, userId) {
+  const { data: account, error } = await supabase
+    .from('account_roles').select('role').eq('user_id', userId).maybeSingle()
+  if (error || account?.role !== 'parent') return false
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles').select('role').eq('id', userId).maybeSingle()
+  return !profileError && profile?.role !== 'admin'
+}
 
 // Pravila se primjenjuju na sve oblike iste putanje (izvorni, dekodirani i
 // normalizirani), pa se nijedna zaštita ne oslanja na način zapisa adrese.
@@ -85,6 +96,24 @@ export async function proxy(request) {
     url.pathname = '/prijava'
     url.searchParams.set('redirect', request.nextUrl.pathname)
     return NextResponse.redirect(url)
+  }
+
+  // ── Učeničke stranice — roditeljski račun ide na svoj portal ───────
+  // Odabir sučelja, ne ovlast. Gost, student, admin i račun bez uloge prolaze,
+  // a greška upita nikoga ne zaključava.
+  const studentRoutes = ['/dashboard', '/plan-ucenja', '/discere', '/game', '/simulacije', '/ai-profesor']
+  const isStudentRoute = studentRoutes.some(route =>
+    variants.some(path => path === route || path.startsWith(`${route}/`))
+  )
+
+  if (user && isStudentRoute && isParentLinkingV2Enabled() && await isParentAccount(supabase, user.id)) {
+    const url = request.nextUrl.clone()
+    url.pathname = PARENT_HOME
+    url.search = ''
+    // getUser() je mogao osvježiti sesiju, pa novi kolačići idu i na preusmjeravanje.
+    const redirect = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
+    return redirect
   }
 
   // ── Discere — samo prijava; tier se provodi u aplikaciji ──────────
