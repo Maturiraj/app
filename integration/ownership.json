@@ -251,6 +251,7 @@
         "public/fonts/instrument-sans-normal-latin.woff2",
         "public/icons/icon-192.png",
         "public/icons/icon-512.png",
+        "public/icons/icon-maskable-512.png",
         "public/icons/push-badge-72.png",
         "public/icons/push-icon-192.png",
         "public/sw.js",
