@@ -53,7 +53,7 @@
   ],
   "modules": {
     "administracija": {
-      "baseCommit": "204bdbbb28fb46bdbc568bbe2f017bce0960ee66",
+      "baseCommit": "093f7a64c7a8ad6cb3060d13e3db730b6e56217b",
       "pathCommits": {},
       "deleted": []
     },
@@ -63,12 +63,12 @@
       "deleted": []
     },
     "ai-agenti": {
-      "baseCommit": "0453355573053389152594c871829f6bae53b128",
+      "baseCommit": "19b4e825811f7cab71d75161308b10e1c38cb33c",
       "pathCommits": {},
       "deleted": []
     },
     "ai-profesor": {
-      "baseCommit": "cd0b96fdeeff0f8d724d2e90e6144866812b6cd2",
+      "baseCommit": "03a999d4c616d77b0a930e6bc2a40804083b06ac",
       "pathCommits": {},
       "deleted": []
     },
@@ -85,27 +85,27 @@
       "deleted": []
     },
     "atlas": {
-      "baseCommit": "5f1b0250ea75a7bc885d7213ace97c7ed63f4856",
+      "baseCommit": "6e8835d2fd3c95d48abfa939a8a20657667619b1",
       "pathCommits": {},
       "deleted": []
     },
     "checklist": {
-      "baseCommit": "8118cddfc64844b3d476ef4b630ea84b751fefa2",
+      "baseCommit": "72ba72f62e4a2823cd712d699ba259a9219c70e5",
       "pathCommits": {},
       "deleted": []
     },
     "dashboard": {
-      "baseCommit": "f855ac0867fa279f5c48640fabf3bbd0f62cccb7",
+      "baseCommit": "c8309f26cc3bf87e6a767125e4d2c1ca4319c31f",
       "pathCommits": {},
       "deleted": []
     },
     "formule": {
-      "baseCommit": "34ab26d057f2a2d98f12e4e2ca2651378979a2ab",
+      "baseCommit": "1443104f332be69a698dc69cf5bcd02e02134f9f",
       "pathCommits": {},
       "deleted": []
     },
     "game": {
-      "baseCommit": "3d3e2c20ba2b24f0dbd30444c0a1409b3901b7cc",
+      "baseCommit": "84017d2628bb373ad2766e3f88e2d2547a744745",
       "pathCommits": {},
       "deleted": []
     },
@@ -115,72 +115,72 @@
       "deleted": []
     },
     "kalkulator": {
-      "baseCommit": "084148a42884ec9ba3272b840345714811b29401",
+      "baseCommit": "44115efa24830193c093544029baaae93187c93e",
       "pathCommits": {},
       "deleted": []
     },
     "maturiraj-eng-audio": {
-      "baseCommit": "22f02594fb34e1f1d5f75d2a03fd0a3e8d2f820a",
+      "baseCommit": "d984ea6f5e75076fa774621be04609dcd6cfb49a",
       "pathCommits": {},
       "deleted": []
     },
     "medicinar": {
-      "baseCommit": "a57f30f8582fc265c3f7e8249525bc496f1c38d5",
+      "baseCommit": "824c7f9cbeac409a8ab4899fe213f538350def4f",
       "pathCommits": {},
       "deleted": []
     },
     "naslovnica": {
-      "baseCommit": "0e0eaa7fb50b3d2df0e8800d45521765cedf440e",
+      "baseCommit": "7c426d9fa0ce030e922e0b130e8bd0aa8185600d",
       "pathCommits": {},
       "deleted": []
     },
     "plan-ucenja": {
-      "baseCommit": "172b6f3d938ab3fe02be1f8ddd206c11cfdb0454",
+      "baseCommit": "e882296f30c924a37282f5089c06c613ebd3d466",
       "pathCommits": {},
       "deleted": []
     },
     "preloader": {
-      "baseCommit": "dd254cbc84c3d70064868defcf6ce95dbac65533",
+      "baseCommit": "be8519e79c3bd63ba2f67e8a82a5a8164b20fc7d",
       "pathCommits": {},
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "bfd40c785f022de6c9dcdc782784ce1659beeee8",
+      "baseCommit": "ed11bdbf3001395e6c69cc0aeabb0d62ce33dc83",
       "pathCommits": {},
       "deleted": []
     },
     "prijemni": {
-      "baseCommit": "9bff4bcfb682620dcedc2cd793e9b9f752fccc48",
+      "baseCommit": "682bd37401f4ba8cf9485f61890d46be8353d669",
       "pathCommits": {},
       "deleted": []
     },
     "racuni": {
-      "baseCommit": "0c6e44c6bd8e2c69508bb83e7698d2ad282bc9b0",
+      "baseCommit": "50515bfe6564b5530841d377600b0cc987ccca84",
       "pathCommits": {},
       "deleted": []
     },
     "roditelji": {
-      "baseCommit": "d665467a7ff3cc51460218e9a89973d612548fb4",
+      "baseCommit": "bf3c6cefcb4a87b6a78fbbda2c7dbbb89013e463",
       "pathCommits": {},
       "deleted": []
     },
     "sadrzaj": {
-      "baseCommit": "99a08a233dfc57d9507c5e089ef43b25f6e3db56",
+      "baseCommit": "1424bd2aa15ac0fc05d5e967bb5f93be7c4b5470",
       "pathCommits": {},
       "deleted": []
     },
     "server": {
-      "baseCommit": "19c01a7f2601ba80d92c963e753a1033140bf7b4",
+      "baseCommit": "23f0c3b022d2c6d8e8df26ce55a298f6a2c28704",
       "pathCommits": {},
       "deleted": []
     },
     "skripte": {
-      "baseCommit": "8acd9121c0df21fc71c8d79bf7be2bfefa574498",
+      "baseCommit": "c57b9b5e8c55e7b7fd7ae2f0e386009012e20824",
       "pathCommits": {},
       "deleted": []
     },
     "termini": {
-      "baseCommit": "20e7e5522d93a12a5e384313f5bdd745f09f6549",
+      "baseCommit": "bf0a5d0970588b7a8188da497ba5da9da35f0afa",
       "pathCommits": {},
       "deleted": []
     }
