@@ -79,3 +79,18 @@ describe('greška pri čitanju plana ili uloge', () => {
     expect(response.status).toBe(200)
   })
 })
+
+describe('preusmjeravanja zadržavaju osvježene kolačiće', () => {
+  it.each([
+    ['/ai-profesor', '/pro', true],
+    ['/prijava', '/auth/nastavi', true],
+    ['/roditelji/pregled', '/dashboard', true],
+    ['/dashboard', '/prijava', false],
+    ['/admin-pragovi', '/prijava', false],
+  ])('%s → %s', async (path, pathname, signedIn) => {
+    if (!signedIn) db.user = null
+    const response = await visit(path)
+    expect(target(response).pathname).toBe(pathname)
+    expect(response.cookies.get('sb-token')?.value).toBe('novi')
+  })
+})

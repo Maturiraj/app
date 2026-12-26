@@ -78,7 +78,7 @@ export async function proxy(request) {
     const url = request.nextUrl.clone()
     url.pathname = '/prijava'
     url.searchParams.set('redirect', request.nextUrl.pathname)
-    return NextResponse.redirect(url)
+    return withSession(NextResponse.redirect(url))
   }
 
   // ── Učeničke stranice — roditeljski račun ide na svoj portal ───────
@@ -148,7 +148,7 @@ export async function proxy(request) {
       const url = request.nextUrl.clone()
       url.pathname = '/prijava'
       url.searchParams.set('redirect', request.nextUrl.pathname)
-      return NextResponse.redirect(url)
+      return withSession(NextResponse.redirect(url))
     }
 
     if (!isFreePreview && !isDevBypass) {
@@ -157,7 +157,7 @@ export async function proxy(request) {
         const url = request.nextUrl.clone()
         url.pathname = '/pro'
         url.searchParams.set('from', 'discere')
-        return NextResponse.redirect(url)
+        return withSession(NextResponse.redirect(url))
       }
     }
   }
@@ -173,14 +173,14 @@ export async function proxy(request) {
       const url = request.nextUrl.clone()
       url.pathname = '/prijava'
       url.searchParams.set('redirect', request.nextUrl.pathname)
-      return NextResponse.redirect(url)
+      return withSession(NextResponse.redirect(url))
     }
 
     if (!isProTier(await readTier())) {
       if (effectiveTier === null) return withSession(temporaryError())
       const url = request.nextUrl.clone()
       url.pathname = '/pro'
-      return NextResponse.redirect(url)
+      return withSession(NextResponse.redirect(url))
     }
   }
 
@@ -201,7 +201,7 @@ export async function proxy(request) {
       url.search = ''
       if (target === '/prijava') url.searchParams.set('redirect', request.nextUrl.pathname)
       url.pathname = target
-      return NextResponse.redirect(url)
+      return withSession(NextResponse.redirect(url))
     }
   }
 
@@ -211,7 +211,7 @@ export async function proxy(request) {
     url.pathname = '/prijava'
     url.search = ''
     url.searchParams.set('redirect', request.nextUrl.pathname + request.nextUrl.search)
-    return NextResponse.redirect(url)
+    return withSession(NextResponse.redirect(url))
   }
 
   // ── Auth rute — prijavljeni korisnici → /dashboard (poštuj ?redirect=) ─
@@ -222,7 +222,7 @@ export async function proxy(request) {
     url.pathname = '/auth/nastavi'
     url.search = ''
     url.searchParams.set('redirect', redirect)
-    return NextResponse.redirect(url)
+    return withSession(NextResponse.redirect(url))
   }
 
   return supabaseResponse
