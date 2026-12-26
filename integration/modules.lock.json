@@ -49,7 +49,35 @@
     "supabase/migrations/20261119163143_admin_overview_metrics.sql",
     "supabase/migrations/20261119164003_admin_operations.sql",
     "supabase/migrations/20261225000000_family_accounts.sql",
-    "supabase/migrations/20261225010000_audit_hardening.sql"
+    "supabase/migrations/20261225010000_audit_hardening.sql",
+    "supabase/migrations/20260925144744_p0_profiles_data_api_grants.sql",
+    "supabase/migrations/20260925151234_p0_subscriptions_data_api_grants.sql",
+    "supabase/migrations/20261225020000_scores_delete_policy.sql",
+    "supabase/migrations/20261226000000_account_deletion.sql",
+    "supabase/migrations/20261226010000_subscription_state.sql",
+    "supabase/migrations/20261226020000_checklist_bonus_progress_log.sql",
+    "supabase/migrations/20261226030000_cron_lease.sql",
+    "supabase/migrations/20261226040000_push_deadline_log.sql",
+    "supabase/migrations/20261226045000_threshold_decimal.sql",
+    "supabase/migrations/20261226050000_prijemni_official_sources.sql",
+    "supabase/migrations/20261226060000_rank_list_notifications.sql",
+    "supabase/migrations/20261226070000_account_deletion_code.sql",
+    "supabase/migrations/20261226080000_input_limits.sql",
+    "supabase/migrations/20261226110000_free_study_choice.sql",
+    "supabase/migrations/20261226113000_question_reports_all_subjects.sql",
+    "supabase/migrations/20261226114000_error_groups.sql",
+    "supabase/migrations/20261226115000_attempt_record.sql",
+    "supabase/migrations/20261226115100_attempt_record_backfill.sql",
+    "supabase/migrations/20261226120000_ai_knowledge.sql",
+    "supabase/migrations/20261226130000_profile_targets_relation.sql",
+    "supabase/migrations/20261226140000_game_subjects.sql",
+    "supabase/migrations/20261226150000_parent_plan_summary.sql",
+    "supabase/migrations/20261226155000_ai_usage_functions.sql",
+    "supabase/migrations/20261226160000_ai_usage_expire.sql",
+    "supabase/migrations/20261226170000_threshold_import.sql",
+    "supabase/migrations/20261226180000_attempt_stats.sql",
+    "supabase/migrations/20261226190000_child_unlink.sql",
+    "supabase/migrations/20261226200000_profiles_write_access.sql"
   ],
   "modules": {
     "administracija": {
@@ -68,7 +96,7 @@
       "deleted": []
     },
     "ai-profesor": {
-      "baseCommit": "990f048639618814351c957ef8f7d7114588a0a1",
+      "baseCommit": "90c9aa6fd0f4d265cc08f6ca76a908797a696203",
       "pathCommits": {},
       "deleted": []
     },
@@ -110,7 +138,7 @@
       "deleted": []
     },
     "ispiti": {
-      "baseCommit": "6d9760f4c2a35b60ac2a73a05e095b46b0116a89",
+      "baseCommit": "6c94e9ee7a47b917eeca7bfdae039f4203f7bffb",
       "pathCommits": {},
       "deleted": []
     },
@@ -145,7 +173,7 @@
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "f38ca7b1b47e6bac708c1cd0ddfd33c9737c56e8",
+      "baseCommit": "6656ad1d498e3e86659216c06429b9533df39f60",
       "pathCommits": {},
       "deleted": []
     },
@@ -170,12 +198,12 @@
       "deleted": []
     },
     "server": {
-      "baseCommit": "23f0c3b022d2c6d8e8df26ce55a298f6a2c28704",
+      "baseCommit": "21e090906e3aa09d5d5f5d06072c86601c535e6b",
       "pathCommits": {},
       "deleted": []
     },
     "skripte": {
-      "baseCommit": "df140dcf192a45b4aa3694b294cc4721e73e07d8",
+      "baseCommit": "d4385d37496c02422dccba4a919f5056118c0a38",
       "pathCommits": {},
       "deleted": []
     },
