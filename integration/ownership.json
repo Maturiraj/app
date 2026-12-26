@@ -324,10 +324,17 @@
     },
     "dashboard": {
       "identityPaths": [
+        "__tests__/dashboard/danas.test.js",
+        "__tests__/dashboard/niz.test.js",
+        "__tests__/dashboard/streak.test.jsx",
         "app/dashboard/page.js",
         "components/dashboard/ProBlur.jsx",
         "components/widgets/DailyPojmovi.jsx",
-        "lib/dashboard/helpers.js"
+        "lib/dashboard/danas.js",
+        "lib/dashboard/helpers.js",
+        "lib/dashboard/ispiti.js",
+        "lib/dashboard/niz.js",
+        "lib/dashboard/teme.js"
       ],
       "mappings": [],
       "localOnly": {},
@@ -879,6 +886,11 @@
     },
     "medicinar": {
       "identityPaths": [
+        "__tests__/medicinar/medicinar-tour-lifecycle.test.jsx",
+        "__tests__/medicinar/nema-podataka.test.jsx",
+        "__tests__/medicinar/paywall-variant-lifecycle.test.jsx",
+        "__tests__/medicinar/spremnost-stranica.test.jsx",
+        "__tests__/medicinar/spremnost.test.jsx",
         "app/api/medicinar/briefing/generate/route.js",
         "app/medicinar/[studijId]/page.js",
         "components/medicinar/AIBriefingCard.js",
@@ -890,7 +902,9 @@
         "components/medicinar/PuttingRateCard.js",
         "components/medicinar/SimulatorLauncher.js",
         "components/medicinar/SimulatorResultsShare.js",
-        "components/medicinar/WeaknessHeatmap.js"
+        "components/medicinar/WeaknessHeatmap.js",
+        "components/medicinar/napredak.js",
+        "components/medicinar/spremnostZastavica.js"
       ],
       "mappings": [],
       "localOnly": {},
@@ -972,6 +986,15 @@
     },
     "pretplate": {
       "identityPaths": [
+        "__tests__/pretplate/bazaPretplata.js",
+        "__tests__/pretplate/cijene.test.jsx",
+        "__tests__/pretplate/druga-pretplata.test.js",
+        "__tests__/pretplate/loadPage.js",
+        "__tests__/pretplate/portal.test.jsx",
+        "__tests__/pretplate/probna-ponuda.test.jsx",
+        "__tests__/pretplate/spremnost.test.js",
+        "__tests__/pretplate/stanje-pretplate.test.js",
+        "__tests__/pretplate/stranica-pretplata.test.jsx",
         "__tests__/security/billing-fail-closed.test.js",
         "__tests__/security/billing-success-containment.test.js",
         "__tests__/security/billing-webhook-v2.test.js",
@@ -990,13 +1013,14 @@
         "components/shared/TrialPopup.jsx",
         "components/shared/UpgradePrompt.jsx",
         "hooks/useSubscription.js",
-        "hooks/useTrialState.js",
         "lib/ab/paywallVariant.js",
+        "lib/billing/checkoutGuard.js",
         "lib/billing/checkoutPlans.js",
         "lib/billing/fromMap.js",
         "lib/billing/getEffectiveTier.js",
         "lib/billing/initialBilling.js",
         "lib/billing/plans.js",
+        "lib/billing/provjeri-cijene.mjs",
         "lib/billing/requirePro.js",
         "lib/billing/subscriptions.js",
         "lib/entitlements.js",
@@ -1143,7 +1167,11 @@
     },
     "roditelji": {
       "identityPaths": [
+        "__tests__/roditelji/child-detail-lifecycle.test.jsx",
+        "__tests__/roditelji/nemaPodataka.test.jsx",
         "__tests__/roditelji/parentAdapter.test.js",
+        "__tests__/roditelji/parentRokovi.test.js",
+        "__tests__/roditelji/postavke.test.jsx",
         "__tests__/security/parent-consent-v2.test.js",
         "app/api/parent/child-dashboard/[childId]/route.js",
         "app/api/parent/children/route.js",
@@ -1165,7 +1193,7 @@
         "components/roditelji/shell/ParentNav.jsx",
         "components/roditelji/shell/ParentShell.jsx",
         "components/roditelji/ui/index.jsx",
-        "lib/roditelji/mockData.js",
+        "lib/roditelji/napredak.js",
         "lib/roditelji/parentAdapter.js",
         "lib/roditelji/parentAlerts.js",
         "lib/roditelji/parentContext.jsx",

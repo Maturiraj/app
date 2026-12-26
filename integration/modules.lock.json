@@ -95,7 +95,7 @@
       "deleted": []
     },
     "dashboard": {
-      "baseCommit": "c8309f26cc3bf87e6a767125e4d2c1ca4319c31f",
+      "baseCommit": "232b8ecf4afb7bf631afc1c771740659fb43523b",
       "pathCommits": {},
       "deleted": []
     },
@@ -125,7 +125,7 @@
       "deleted": []
     },
     "medicinar": {
-      "baseCommit": "824c7f9cbeac409a8ab4899fe213f538350def4f",
+      "baseCommit": "59abb01faab1208aa9633b2711a27075c5857ec6",
       "pathCommits": {},
       "deleted": []
     },
@@ -140,12 +140,12 @@
       "deleted": []
     },
     "preloader": {
-      "baseCommit": "be8519e79c3bd63ba2f67e8a82a5a8164b20fc7d",
+      "baseCommit": "552be191044dae27743c66efccb6bbabd259ce18",
       "pathCommits": {},
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "ed11bdbf3001395e6c69cc0aeabb0d62ce33dc83",
+      "baseCommit": "b656f150a111794e4ce22be611b8990d938fde11",
       "pathCommits": {},
       "deleted": []
     },
@@ -160,7 +160,7 @@
       "deleted": []
     },
     "roditelji": {
-      "baseCommit": "bf3c6cefcb4a87b6a78fbbda2c7dbbb89013e463",
+      "baseCommit": "32bbf5ac8a079983b3c3141cb1c24f89d9183cb8",
       "pathCommits": {},
       "deleted": []
     },
