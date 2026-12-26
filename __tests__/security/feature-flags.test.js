@@ -233,3 +233,19 @@ describe.each([
     vi.unstubAllEnvs()
   })
 })
+
+// Preglednik dobiva vrijednost koju next.config.mjs ugradi pri izgradnji. Izvor je ista
+// varijabla koju čita poslužitelj, pa nema druge zastavice koju treba postaviti.
+describe.each([['true', true], ['', false]])('AI zastavica "%s"', (value, expected) => {
+  it('daje istu vrijednost poslužitelju i pregledniku', async () => {
+    vi.resetModules()
+    vi.stubEnv('AI_ENDPOINTS_ENABLED', value)
+    const { default: nextConfig } = await import('@/next.config.mjs')
+    const inlined = nextConfig.env.AI_ENDPOINTS_ENABLED
+
+    expect(isAiEndpointsEnabled({ AI_ENDPOINTS_ENABLED: value })).toBe(expected) // poslužitelj
+    vi.stubEnv('AI_ENDPOINTS_ENABLED', inlined) // ono što stigne u preglednik
+    expect(isAiEndpointsEnabled()).toBe(expected)
+    vi.unstubAllEnvs()
+  })
+})
