@@ -75,10 +75,8 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
   const okvir = useRef(null)
   const platno = useRef(null)
   const prsti = useRef(new Map())
-  const dodir = useRef({ put: 0, dio: null })
+  const dodir = useRef({ put: 0 })
   const izvorneOznake = useRef(new WeakMap())
-  // Klik koji slijedi iza pokazivača već je obrađen na pointerup.
-  const odPokazivaca = useRef(false)
 
   const { stablo, greska } = useMemo(() => {
     if (svg == null) return {}
@@ -126,7 +124,14 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
     const dvaPrsta = (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault() }
     el.addEventListener('wheel', kotacic, { passive: false })
     el.addEventListener('touchmove', dvaPrsta, { passive: false })
+    // Pokazivač pušten izvan okvira: za njim nema klika, pa povlačenje zaboravljamo.
+    const vani = (e) => {
+      if (el.contains(e.target) || !prsti.current.delete(e.pointerId)) return
+      dodir.current.put = 0
+    }
+    window.addEventListener('pointerup', vani)
     return () => {
+      window.removeEventListener('pointerup', vani)
       el.removeEventListener('wheel', kotacic)
       el.removeEventListener('touchmove', dvaPrsta)
     }
@@ -160,8 +165,7 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
 
   const spusti = (e) => {
     if (e.button > 0) return
-    odPokazivaca.current = true
-    if (!prsti.current.size) dodir.current = { put: 0, dio: e.target.closest('[data-dio]')?.getAttribute('data-dio') ?? null }
+    if (!prsti.current.size) dodir.current = { put: 0 }
     else dodir.current.put = Infinity
     prsti.current.set(e.pointerId, [e.clientX, e.clientY])
   }
@@ -190,17 +194,14 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
     }
     prsti.current.set(e.pointerId, novo)
   }
-  const digni = (e) => {
-    if (!prsti.current.delete(e.pointerId)) return
-    // Klik stiže u istom zadatku; kasniji klik (čitač zaslona) opet vrijedi.
-    setTimeout(() => { odPokazivaca.current = false })
-    if (!prsti.current.size && dodir.current.put <= PRAG && dodir.current.dio) odaberi(dodir.current.dio)
-  }
-  const otkazi = (e) => { prsti.current.delete(e.pointerId); odPokazivaca.current = false }
-  // Čitač zaslona aktivira role="button" klikom, bez pokazivača.
+  const digni = (e) => { prsti.current.delete(e.pointerId) }
+  // Odabir ide samo preko klika (dodir, miš, čitač zaslona), pa nema dvostrukog
+  // okidanja ni ovisnosti o tome kada klik stigne. Klik iza povlačenja ili s dva
+  // prsta se preskače; detail 0 je klik bez pokazivača i uvijek vrijedi.
   const klik = (e) => {
-    if (odPokazivaca.current) { odPokazivaca.current = false; return }
-    const dio = e.target.closest('[data-dio]')
+    const povuceno = dodir.current.put > PRAG && e.detail !== 0
+    dodir.current.put = 0
+    const dio = !povuceno && e.target.closest('[data-dio]')
     if (dio) odaberi(dio.getAttribute('data-dio'))
   }
 
@@ -238,7 +239,7 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
         ref={okvir} className={stil.okvir} tabIndex={0} role="group"
         aria-label={`${opis}. Tipke: plus i minus povećavaju, strelice pomiču, R okreće, 0 vraća na početak.`}
         data-povecan={pogled.s > 1 || undefined}
-        onPointerDown={spusti} onPointerMove={povuci} onPointerUp={digni} onPointerCancel={otkazi} onClick={klik} onKeyDown={tipka}
+        onPointerDown={spusti} onPointerMove={povuci} onPointerUp={digni} onPointerCancel={digni} onClick={klik} onKeyDown={tipka}
       >
         <div ref={platno} className={stil.platno}>
           {stablo ? iscrtaj(stablo, { prefiks, odabran, opis, korijen: true }) : children}

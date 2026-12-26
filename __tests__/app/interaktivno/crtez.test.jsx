@@ -56,19 +56,41 @@ describe('InteraktivniCrtez', () => {
     expect(unutarnji.hasAttribute('role')).toBe(false)
   })
 
-  it('klik čitača zaslona odabire dio, a dodir ga ne okida dvaput', async () => {
+  it('klik čitača zaslona odabire dio', () => {
     render(<InteraktivniCrtez svg={SVG} />)
     const dio = screen.getByRole('button', { name: 'Os x' })
     fireEvent.click(dio)
     expect(dio.getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(dio)
+  })
+
+  it.each([50, 350])('dodir odabire jednom i kad klik stigne %i ms nakon pointerup', async (ms) => {
+    render(<InteraktivniCrtez svg={SVG} />)
+    const dio = screen.getByRole('button', { name: 'Os x' })
     fireEvent.pointerDown(dio, { pointerId: 1, button: 0 })
     fireEvent.pointerUp(dio, { pointerId: 1, button: 0 })
+    await new Promise((r) => setTimeout(r, ms))
     fireEvent.click(dio, { detail: 1 })
     expect(dio.getAttribute('aria-pressed')).toBe('true')
-    await new Promise((r) => setTimeout(r))
-    fireEvent.click(dio)
+  })
+
+  it('klik iza povlačenja ne odabire dio', () => {
+    render(<InteraktivniCrtez svg={SVG} />)
+    const dio = screen.getByRole('button', { name: 'Os x' })
+    fireEvent.pointerDown(dio, { pointerId: 1, button: 0, clientX: 0, clientY: 0 })
+    fireEvent.pointerMove(dio, { pointerId: 1, buttons: 1, clientX: 40, clientY: 0 })
+    fireEvent.pointerUp(dio, { pointerId: 1, button: 0 })
+    fireEvent.click(dio, { detail: 1 })
     expect(dio.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it.each([0, 1])('nakon puštanja izvan okvira sljedeći klik (detail %i) vrijedi', (detail) => {
+    render(<InteraktivniCrtez svg={SVG} />)
+    const dio = screen.getByRole('button', { name: 'Os x' })
+    fireEvent.pointerDown(dio, { pointerId: 1, button: 0, clientX: 0, clientY: 0 })
+    fireEvent.pointerMove(dio, { pointerId: 1, buttons: 1, clientX: 40, clientY: 0 })
+    fireEvent.pointerUp(document.body, { pointerId: 1, button: 0 })
+    fireEvent.click(dio, { detail })
+    expect(dio.getAttribute('aria-pressed')).toBe('true')
   })
 
   it.each([1, 2])('tipka miša %i ne odabire dio', (button) => {
@@ -89,6 +111,7 @@ describe('InteraktivniCrtez', () => {
     const dio = screen.getByRole('button', { name: 'Os x' })
     fireEvent.pointerDown(dio, { pointerId: 1, clientX: 5, clientY: 5 })
     fireEvent.pointerUp(dio, { pointerId: 1, clientX: 5, clientY: 5 })
+    fireEvent.click(dio, { detail: 1 })
     expect(screen.getByText(OBJ.os)).toBeTruthy()
   })
 
