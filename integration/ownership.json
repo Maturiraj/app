@@ -221,7 +221,6 @@
         "lib/hooks/useLocalStorageJson.js",
         "lib/hooks/usePageTracking.js",
         "maturiraj.code-workspace",
-        "netlify.toml",
         "next.config.mjs",
         "package-lock.json",
         "package.json",
