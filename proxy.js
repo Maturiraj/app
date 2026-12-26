@@ -92,7 +92,11 @@ export async function proxy(request) {
     return effectiveTier
   }
 
-  if (isPaidRequired) {
+  // Jedina stranica Discerea otvorena gostima: probni ispit bez računa (modul ispiti).
+  // Namjerno točna putanja, bez prefiksa.
+  const isGuestExam = request.nextUrl.pathname === '/discere/gost'
+
+  if (isPaidRequired && !isGuestExam) {
     if (!user) {
       const url = request.nextUrl.clone()
       url.pathname = '/prijava'
