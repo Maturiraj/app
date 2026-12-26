@@ -30,8 +30,8 @@ export default function Footer() {
         <div className="footer-grid" style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr 1fr", gap: 32, marginBottom: 32, alignItems: "start" }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-              <div className="nav-logo-dot" />
-              <span style={{ fontFamily: "var(--fh)", fontSize: 20, fontWeight: 900, letterSpacing: "-.02em" }}>Maturiraj.hr</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="160" height="38" style={{ height: "auto" }} />
             </div>
             <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.8, maxWidth: 240 }}>
               Priprema za državnu maturu i prijemne ispite: skripte, ispiti s timerom i kalkulator bodova.
