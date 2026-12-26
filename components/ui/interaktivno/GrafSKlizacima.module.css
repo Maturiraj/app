@@ -1,0 +1,5 @@
+.graf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; color: var(--text); }
+.formula { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.klizac { display: grid; grid-template-columns: minmax(6.5em, auto) minmax(0, 1fr); gap: 12px; align-items: center; }
+.klizac input { width: 100%; min-height: 44px; accent-color: var(--blue); }
+.napomena { color: var(--muted, #888); }

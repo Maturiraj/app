@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import { FUNKCIJE, broj, grane } from '@/components/ui/interaktivno/funkcije'
+import { grafSvg, korakOsi } from '@/components/ui/interaktivno/graf-svg'
+import { procitajSvg } from '@/components/ui/interaktivno/sigurni-svg'
+
+const X = [-6, 6]
+const Y = [-5, 5]
+const p = (vrsta, zadani = {}) => ({ ...FUNKCIJE[vrsta].parametri, ...zadani })
+
+describe('funkcije', () => {
+  it.each([
+    ['linearna', { a: 2, b: -1 }, 3, 5],
+    ['kvadratna', { a: 1, b: -4, c: 3 }, 2, -1],
+    ['eksponencijalna', { a: 2, d: 1 }, 3, 9],
+    ['logaritamska', { a: 10 }, 100, 2],
+    ['sinus', { a: 2 }, Math.PI / 2, 2],
+    ['kosinus', {}, Math.PI, -1],
+    ['tangens', {}, Math.PI / 4, 1],
+    ['apsolutna', { p: 2, q: 1 }, -1, 4],
+    ['reciprocna', { a: 4, p: 1 }, 3, 2],
+    ['korijen', { p: 1 }, 10, 3],
+  ])('%s daje poznatu vrijednost', (vrsta, zadani, x, y) => {
+    expect(FUNKCIJE[vrsta].f(x, p(vrsta, zadani))).toBeCloseTo(y, 10)
+  })
+
+  it.each(Object.keys(FUNKCIJE))('%s: točke leže na krivulji i u prozoru', (vrsta) => {
+    const par = p(vrsta)
+    const g = grane(vrsta, par, X, Y)
+    expect(g.length).toBeGreaterThan(0)
+    for (const [x, y] of g.flat()) {
+      expect(y).toBeGreaterThanOrEqual(Y[0] - 1e-9)
+      expect(y).toBeLessThanOrEqual(Y[1] + 1e-9)
+      // Rubne točke su presjeci s prozorom (linearno između dva bliska uzorka).
+      if (y > Y[0] + 1e-6 && y < Y[1] - 1e-6) expect(Math.abs(FUNKCIJE[vrsta].f(x, par) - y)).toBeLessThan(1e-6)
+    }
+  })
+
+  it.each([
+    ['reciprocna', {}, 2],
+    ['tangens', {}, 5],
+  ])('%s: grane se ne spajaju preko asimptote', (vrsta, zadani, broj_) => {
+    const par = p(vrsta, zadani)
+    const g = grane(vrsta, par, X, Y)
+    expect(g).toHaveLength(broj_)
+    const prekidi = FUNKCIJE[vrsta].prekidi(par, ...X)
+    for (const grana of g) for (const a of prekidi) expect(grana[0][0] < a && grana.at(-1)[0] > a).toBe(false)
+  })
+
+  it('logaritam i korijen počinju na rubu domene', () => {
+    const log = grane('logaritamska', p('logaritamska', { p: 1 }), X, Y)
+    expect(log).toHaveLength(1)
+    expect(log[0][0][0]).toBeGreaterThan(1)
+    expect(log[0][0][1]).toBeCloseTo(Y[0], 6)
+    expect(grane('korijen', p('korijen', { p: 1 }), X, Y)[0][0]).toEqual([1, 0])
+  })
+
+  it('neispravna baza i prazan prozor ne daju krivulju', () => {
+    expect(grane('logaritamska', p('logaritamska', { a: 1 }), X, Y)).toEqual([])
+    expect(grane('eksponencijalna', p('eksponencijalna', { a: -2 }), X, Y)).toEqual([])
+    expect(grane('korijen', p('korijen', { p: 20 }), X, Y)).toEqual([])
+  })
+
+  it('zapis ima decimalni zarez i ispravne predznake', () => {
+    expect(broj(-0.5)).toBe('−0,5')
+    expect(broj(0.1 + 0.2)).toBe('0,3')
+    expect(FUNKCIJE.kvadratna.zapis({ a: -1, b: 2.5, c: -3 })).toBe('−x² + 2,5x − 3')
+    expect(FUNKCIJE.linearna.zapis({ a: 0, b: 0 })).toBe('0')
+    expect(FUNKCIJE.apsolutna.zapis({ a: 1, p: -2, q: 0 })).toBe('|x + 2|')
+    expect(FUNKCIJE.eksponencijalna.zapis({ a: 2, k: 1, c: 3, d: -1 })).toBe('3·2^x − 1')
+    expect(FUNKCIJE.reciprocna.zapis({ a: -4, p: 1, q: 2 })).toBe('−4/(x − 1) + 2')
+    expect(FUNKCIJE.logaritamska.zapis({ a: 2, c: 1, p: 1, q: 0 })).toBe('log₂ (x − 1)')
+    expect(FUNKCIJE.logaritamska.zapis({ a: 2.5, c: 1, p: 0, q: 0 })).toBe('log po bazi 2,5 od x')
+    expect(korakOsi(12)).toBe(2)
+  })
+
+  it('SVG grafa prolazi provjeru i ne propušta naziv kao oznaku', () => {
+    const svg = grafSvg({ funkcije: [{ vrsta: 'tangens', ime: 'f', naziv: '"/><script>', parametri: p('tangens') }], x: X, y: Y, piOs: true, asimptote: true })
+    expect(() => procitajSvg(svg)).not.toThrow()
+    expect(svg).not.toContain('<script')
+    expect(svg).toContain('π/2')
+  })
+})
