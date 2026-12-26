@@ -77,6 +77,21 @@ describe('učeničke stranice', () => {
     expect(await visit(page, 'gost')).not.toBe('/roditelji/pregled')
   })
 
+  it('preusmjeravanje zadržava osvježene kolačiće sesije', async () => {
+    mocks.proxyClient.mockImplementation((_url, _key, { cookies }) => {
+      const supabase = client(ACTORS['roditelj povezan'])
+      const { getUser } = supabase.auth
+      supabase.auth.getUser = async () => {
+        cookies.setAll([{ name: 'sb-token', value: 'novi', options: { path: '/' } }])
+        return getUser()
+      }
+      return supabase
+    })
+    const res = await proxy(new NextRequest('https://maturiraj.hr/dashboard'))
+    expect(res.status).toBe(307)
+    expect(res.cookies.get('sb-token')?.value).toBe('novi')
+  })
+
   it.each(['account_roles', 'profiles'])('greška tablice %s nikoga ne zaključava', async table => {
     expect(await visit('/dashboard', 'roditelj povezan', { fail: [table] })).toBe('otvara')
   })

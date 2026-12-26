@@ -75,7 +75,10 @@ export async function proxy(request) {
     const url = request.nextUrl.clone()
     url.pathname = PARENT_HOME
     url.search = ''
-    return NextResponse.redirect(url)
+    // getUser() je mogao osvježiti sesiju, pa novi kolačići idu i na preusmjeravanje.
+    const redirect = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie))
+    return redirect
   }
 
   // ── Discere — samo prijava; tier se provodi u aplikaciji ──────────
