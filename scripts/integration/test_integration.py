@@ -54,6 +54,11 @@ class Ownership(unittest.TestCase):
         self.assertEqual(check_scope.violations(self.manifest, "skripte", paths),
                          [("app/atlas/page.js", "atlas"), ("lib/x.js", None)])
 
+    def test_module_without_app_files_may_only_add_unowned_paths(self):
+        self.manifest["owners"]["agent-ops"] = owner([], [])
+        self.assertEqual(check_scope.violations(self.manifest, "agent-ops", ["PLAN.md", "app/atlas/new.js"]),
+                         [("app/atlas/new.js", "atlas")])
+
     def test_stray_app_file_is_rejected(self):
         with self.assertRaises(ValueError):
             compose.verify_tree(self.manifest, self.ownership, {"lib/x.js": None})
