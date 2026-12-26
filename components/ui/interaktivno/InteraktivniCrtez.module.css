@@ -13,7 +13,11 @@
 
 .pogodak { fill: none !important; stroke: transparent !important; stroke-width: 22px !important; vector-effect: non-scaling-stroke; pointer-events: stroke; }
 .okvir :global([data-dio]) { cursor: pointer; outline: none; }
-.okvir :global([data-dio]:focus-visible) { outline: 3px solid var(--crtez-odabir); outline-offset: 2px; }
+/* Fokus prati sam dio: puni obris iza crte, umjesto pravokutnika oko cijelog dijela. */
+.okvir :global([data-dio]:focus-visible) .pogodak { stroke: var(--crtez-odabir) !important; stroke-width: 10px !important; stroke-linecap: round; stroke-linejoin: round; }
+.okvir :global([data-dio][data-odabran]:focus-visible) .pogodak { stroke-opacity: .45; }
+.okvir :global([data-dio][data-vrsta='mreža']:focus-visible) .pogodak { stroke-width: 4px !important; stroke-opacity: .45; }
+.okvir :global([data-dio]:focus-visible) text { text-decoration: underline; font-weight: 700; }
 .okvir :global([data-odabran]) :is(path, line, polyline, polygon, rect, circle, ellipse):not(.pogodak) {
   stroke: var(--crtez-odabir) !important; stroke-width: 4px; vector-effect: non-scaling-stroke;
 }
