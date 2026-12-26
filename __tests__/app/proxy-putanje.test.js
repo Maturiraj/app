@@ -24,6 +24,7 @@ function visit(pathname) {
   Object.defineProperty(request, 'nextUrl', {
     value: Object.assign(new URL('https://maturiraj.hr/'), {
       clone: () => new URL('https://maturiraj.hr/'),
+      search: '',
     }),
   })
   Object.defineProperty(request.nextUrl, 'pathname', { value: pathname })

@@ -183,7 +183,7 @@ export async function proxy(request) {
     const url = request.nextUrl.clone()
     url.pathname = '/prijava'
     url.search = ''
-    url.searchParams.set('redirect', '/admin-pragovi')
+    url.searchParams.set('redirect', request.nextUrl.pathname + request.nextUrl.search)
     return NextResponse.redirect(url)
   }
 
