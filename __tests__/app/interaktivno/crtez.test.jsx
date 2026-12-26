@@ -20,11 +20,68 @@ describe('InteraktivniCrtez', () => {
     expect(platno().querySelector('text').hasAttribute('transform')).toBe(false)
   })
 
-  it('tipkovnica ističe dio, a ispit ne pokazuje objašnjenje', () => {
-    render(<InteraktivniCrtez svg={SVG} objasnjenja={OBJ} />)
+  it('tipkovnica ističe dio', () => {
+    render(<InteraktivniCrtez svg={SVG} />)
     fireEvent.keyDown(screen.getByRole('button', { name: 'Os x' }), { key: 'Enter' })
     expect(screen.getByText('Odabrano: Os x.')).toBeTruthy()
-    expect(screen.queryByText(OBJ.os)).toBeNull()
+  })
+
+  it.each([
+    ['objašnjenja', SVG, OBJ],
+    ['title', '<svg viewBox="0 0 9 9"><title>Rješenje B</title></svg>'],
+    ['desc u grupi', '<svg viewBox="0 0 9 9"><g><desc>Rješenje B</desc></g></svg>'],
+  ])('ispit odbija: %s', (_, svg, objasnjenja) => {
+    const { container } = render(<InteraktivniCrtez svg={svg} objasnjenja={objasnjenja} />)
+    expect(screen.getByRole('alert')).toBeTruthy()
+    expect(container.innerHTML).not.toMatch(/Rješenje|apscisa/)
+  })
+
+  it('oznake novog crteža ne nasljeđuju stari transform', () => {
+    const s = (t) => `<svg viewBox="0 0 9 9"><text ${t}>a</text></svg>`
+    const { rerender } = render(<InteraktivniCrtez svg={s('transform="translate(1 1)"')} />)
+    for (const t of ['transform="translate(2 2)"', '', 'transform="translate(3 3)"']) {
+      fireEvent.click(screen.getByRole('button', { name: 'Okreni' }))
+      rerender(<InteraktivniCrtez svg={s(t)} />)
+      expect(platno().querySelector('text').getAttribute('transform')).toBe(t ? t.slice(11, -1) : null)
+    }
+  })
+
+  it('izvodi viewBox iz width i height, a ugniježđeni svg ne dira', () => {
+    render(<InteraktivniCrtez svg={'<svg width="200px" height="100"><svg width="20" height="10"/></svg>'} />)
+    const [vanjski, unutarnji] = platno().querySelectorAll('svg')
+    expect(vanjski.getAttribute('viewBox')).toBe('0 0 200 100')
+    expect(vanjski.hasAttribute('width')).toBe(false)
+    expect(unutarnji.getAttribute('width')).toBe('20')
+    expect(unutarnji.getAttribute('height')).toBe('10')
+    expect(unutarnji.hasAttribute('role')).toBe(false)
+  })
+
+  it('klik čitača zaslona odabire dio, a dodir ga ne okida dvaput', async () => {
+    render(<InteraktivniCrtez svg={SVG} />)
+    const dio = screen.getByRole('button', { name: 'Os x' })
+    fireEvent.click(dio)
+    expect(dio.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(dio)
+    fireEvent.pointerDown(dio, { pointerId: 1, button: 0 })
+    fireEvent.pointerUp(dio, { pointerId: 1, button: 0 })
+    fireEvent.click(dio, { detail: 1 })
+    expect(dio.getAttribute('aria-pressed')).toBe('true')
+    await new Promise((r) => setTimeout(r))
+    fireEvent.click(dio)
+    expect(dio.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it.each([1, 2])('tipka miša %i ne odabire dio', (button) => {
+    render(<InteraktivniCrtez svg={SVG} />)
+    const dio = screen.getByRole('button', { name: 'Os x' })
+    fireEvent.pointerDown(dio, { pointerId: 1, button })
+    fireEvent.pointerUp(dio, { pointerId: 1, button })
+    expect(dio.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  it('svg={null} uz children crta children', () => {
+    render(<InteraktivniCrtez svg={null}><svg viewBox="0 0 1 1" data-testid="gotov" /></InteraktivniCrtez>)
+    expect(screen.getByTestId('gotov')).toBeTruthy()
   })
 
   it('skripta pokazuje objašnjenje nakon dodira', () => {

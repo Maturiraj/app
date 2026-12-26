@@ -1,6 +1,30 @@
 import { describe, expect, it } from 'vitest'
 import { NesiguranSvg, procitajSvg } from '@/components/ui/interaktivno/sigurni-svg'
+import { pripremiCrtez } from '@/components/ui/interaktivno/za-ispit'
 import { NAJVECE, POCETNI, ogranici, povecaj } from '@/components/ui/interaktivno/geometrija'
+
+describe('granice i ispit', () => {
+  it('dug unos bez zagrada ne blokira', () => {
+    const od = performance.now()
+    for (const v of ['a'.repeat(160_000), ' '.repeat(160_000)]) procitajSvg(`<svg viewBox="0 0 1 1"><path d="${v}"/></svg>`)
+    expect(performance.now() - od).toBeLessThan(2000)
+  })
+
+  it('odbija svg bez viewBoxa i mjera', () => {
+    expect(() => procitajSvg('<svg width="100%" height="50"/>')).toThrow(NesiguranSvg)
+  })
+
+  it('čišćenje za ispit uklanja opise, komentare, objašnjenja i smislene id-eve', () => {
+    const svg = '<svg viewBox="0 0 9 9"><!-- rješenje B --><title>rješenje B</title><defs><marker id="rjesenje-B"><desc>rješenje B</desc></marker></defs>' +
+      '<g id="tocno" data-vrsta="linija" data-naziv="Pravac &quot;p&quot;"><line marker-end="url(#rjesenje-B)"/></g><text>a &lt; b</text></svg>'
+    const props = pripremiCrtez({ svg, objasnjenja: { tocno: 'rješenje B' } })
+    expect(Object.keys(props)).toEqual(['svg', 'nacin'])
+    expect(props.svg).not.toMatch(/rje|tocno|title|desc/)
+    expect(props.svg).toContain('marker-end="url(#d1)"')
+    expect(procitajSvg(props.svg).djeca[1].atributi['data-naziv']).toBe('Pravac "p"')
+    expect(pripremiCrtez({ svg, nacin: 'skripta' }).svg).toBe(svg)
+  })
+})
 
 const omot = (sadrzaj) => `<svg viewBox="0 0 10 10">${sadrzaj}</svg>`
 
