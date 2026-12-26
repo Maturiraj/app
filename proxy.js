@@ -121,7 +121,7 @@ export async function proxy(request) {
   // a greška upita nikoga ne zaključava.
   const studentRoutes = ['/dashboard', '/plan-ucenja', '/discere', '/game', '/simulacije', '/ai-profesor']
   const isStudentRoute = studentRoutes.some(route =>
-    request.nextUrl.pathname === route || request.nextUrl.pathname.startsWith(`${route}/`)
+    variants.some(path => path === route || path.startsWith(`${route}/`))
   )
 
   if (user && isStudentRoute && isParentLinkingV2Enabled() && await isParentAccount(supabase, user.id)) {
