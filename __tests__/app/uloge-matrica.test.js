@@ -67,7 +67,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllEnvs())
 
-const STUDENT_PAGES = ['/dashboard', '/plan-ucenja/dashboard', '/discere', '/discere/mat', '/game']
+const STUDENT_PAGES = ['/dashboard', '/plan-ucenja', '/plan-ucenja/dashboard', '/plan-ucenja/pro', '/discere', '/discere/mat', '/game', '/simulacije', '/ai-profesor']
 const PARENTS = ['roditelj povezan', 'roditelj nepovezan']
 
 describe('učeničke stranice', () => {

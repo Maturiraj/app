@@ -66,7 +66,7 @@ export async function proxy(request) {
   // ── Učeničke stranice — roditeljski račun ide na svoj portal ───────
   // Odabir sučelja, ne ovlast. Gost, student, admin i račun bez uloge prolaze,
   // a greška upita nikoga ne zaključava.
-  const studentRoutes = ['/dashboard', '/plan-ucenja/dashboard', '/discere', '/game']
+  const studentRoutes = ['/dashboard', '/plan-ucenja', '/discere', '/game', '/simulacije', '/ai-profesor']
   const isStudentRoute = studentRoutes.some(route =>
     request.nextUrl.pathname === route || request.nextUrl.pathname.startsWith(`${route}/`)
   )
