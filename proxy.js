@@ -6,8 +6,19 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
 import { getEffectiveTier, isPaidTier, isProTier } from '@/lib/billing/getEffectiveTier'
 import { isParentLinkingV2Enabled } from '@/lib/config/featureFlags'
-import { safeRedirect } from '@/lib/auth/redirects'
+import { PARENT_HOME, safeRedirect } from '@/lib/auth/redirects'
 import { mergeFamilyTier } from '@/lib/family/familyTier'
+
+// Roditelj samo ako to piše u account_roles i račun nije administratorski.
+async function isParentAccount(supabase, userId) {
+  const { data: account, error } = await supabase
+    .from('account_roles').select('role').eq('user_id', userId).maybeSingle()
+  if (error || account?.role !== 'parent') return false
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles').select('role').eq('id', userId).maybeSingle()
+  return !profileError && profile?.role !== 'admin'
+}
 
 export async function proxy(request) {
   let supabaseResponse = NextResponse.next({ request })
@@ -49,6 +60,21 @@ export async function proxy(request) {
     const url = request.nextUrl.clone()
     url.pathname = '/prijava'
     url.searchParams.set('redirect', request.nextUrl.pathname)
+    return NextResponse.redirect(url)
+  }
+
+  // ── Učeničke stranice — roditeljski račun ide na svoj portal ───────
+  // Odabir sučelja, ne ovlast. Gost, student, admin i račun bez uloge prolaze,
+  // a greška upita nikoga ne zaključava.
+  const studentRoutes = ['/dashboard', '/plan-ucenja/dashboard', '/discere', '/game']
+  const isStudentRoute = studentRoutes.some(route =>
+    request.nextUrl.pathname === route || request.nextUrl.pathname.startsWith(`${route}/`)
+  )
+
+  if (user && isStudentRoute && isParentLinkingV2Enabled() && await isParentAccount(supabase, user.id)) {
+    const url = request.nextUrl.clone()
+    url.pathname = PARENT_HOME
+    url.search = ''
     return NextResponse.redirect(url)
   }
 
