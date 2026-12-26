@@ -1,7 +1,7 @@
 /**
  * @vitest-environment happy-dom
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import InteraktivniCrtez from '@/components/ui/interaktivno/InteraktivniCrtez'
@@ -175,6 +175,33 @@ describe('dodir u sredinu zatvorenog dijela', () => {
     delete document.elementsFromPoint
   }
   const odabran = () => screen.queryByText(/^Odabrano:/)?.textContent
+  // happy-dom ne nasljeđuje ispunu; preglednik je daje kroz getComputedStyle.
+  beforeEach(() => {
+    const pravi = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => Object.defineProperty(pravi(el, p), 'fill', {
+      configurable: true, value: el.closest('[fill]')?.getAttribute('fill') ?? 'rgb(0, 0, 0)',
+    }))
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  it.each([
+    ['fill na elementu', '<rect width="110" height="70" fill="red"/>'],
+    ['fill naslijeđen s g', '<g fill="red"><rect width="110" height="70"/></g>'],
+    ['fill izostavljen', '<rect width="110" height="70"/>'],
+  ])('mali dio unutar obojene plohe manje od 15 %%: %s', (_, oblik) => {
+    render(<InteraktivniCrtez svg={'<svg viewBox="0 0 400 300">' + g('p', 'Ploha', oblik, 'ploha') + g('k', 'Krug', '<circle cx="50" cy="30" r="16"/>', 'oznaka') + '</svg>'} />)
+    const dio = (ime) => screen.getByRole('button', { name: ime })
+    const ploha = dio('Ploha').querySelector('rect:not([data-unutra], [data-pogodak])')
+    mjere(document.querySelector('svg[role="group"]'), 100)
+    mjere(ploha, 30)
+    mjere(dio('Ploha').querySelector('[data-unutra]'), 30)
+    mjere(dio('Krug').querySelector('[data-unutra]'), 12)
+    tapni(ploha, [dio('Ploha').querySelector('[data-unutra]'), dio('Krug').querySelector('[data-unutra]')])
+    expect(odabran()).toBe('Odabrano: Krug.')
+    // Izvan kruga ploha ostaje ploha.
+    tapni(ploha, [dio('Ploha').querySelector('[data-unutra]')])
+    expect(odabran()).toBe('Odabrano: Ploha.')
+  })
 
   it('prazna sredina bira dio, a manji dio unutar njega ima prednost', () => {
     const { container, unutra } = priprema()

@@ -211,16 +211,18 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
   // ali samo ako tu nema crte ni drugog dijela: ništa se ne crta preko crteža.
   const dioNaTocki = (e) => {
     const pogoden = e.target.closest('[data-dio]')
-    const velika = pogoden && !e.target.hasAttribute('data-pogodak') &&
-      (e.target.getAttribute('fill') ?? 'none') !== 'none' &&
-      povrsina(e.target) > MALI_DIO * povrsina(e.target.ownerSVGElement ?? e.target)
-    if (pogoden && !velika) return pogoden
+    // Ispuna pogođenog oblika, i naslijeđena s <g> ili izostavljena (crna). <line> je nema.
+    const obojen = pogoden && !e.target.hasAttribute('data-pogodak') && e.target.tagName !== 'line' &&
+      getComputedStyle(e.target).fill !== 'none'
+    if (pogoden && !obojen) return pogoden
     const el = okvir.current
     el.setAttribute('data-trazi', '')
     const ispod = document.elementsFromPoint?.(e.clientX, e.clientY) ?? []
     el.removeAttribute('data-trazi')
     const [najmanji] = ispod
       .filter((o) => el.contains(o) && o.hasAttribute('data-unutra') && povrsina(o) <= MALI_DIO * povrsina(o.ownerSVGElement ?? o))
+      // Unutar obojenog oblika prednost ima samo dio manji od njega.
+      .filter((o) => !obojen || povrsina(o) < povrsina(e.target))
       .sort((a, b) => povrsina(a) - povrsina(b))
     return najmanji?.closest('[data-dio]') ?? pogoden
   }
