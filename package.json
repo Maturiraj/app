@@ -28,7 +28,8 @@
     "backfill": "tsx scripts/scraper/backfill.ts",
     "backfill:dry": "tsx scripts/scraper/backfill.ts --dry-run",
     "gen:skripta": "node scripts/gen-skripta.mjs",
-    "security:secrets": "node scripts/security/exam-secret-scan.mjs"
+    "security:secrets": "node scripts/security/exam-secret-scan.mjs",
+    "security:p0:runtime": "node scripts/security/p0-runtime-acceptance.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
