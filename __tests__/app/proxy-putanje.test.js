@@ -87,3 +87,12 @@ describe('adrese s nastavkom slike', () => {
     expect(response.headers.get('location')).toBeNull()
   })
 })
+
+describe('stranica pragova', () => {
+  it('neprijavljenog šalje na /prijava i pamti odredište', async () => {
+    session.user = null
+    const location = new URL((await visit('/admin-pragovi')).headers.get('location'))
+    expect(location.pathname).toBe('/prijava')
+    expect(location.searchParams.get('redirect')).toBe('/admin-pragovi')
+  })
+})
