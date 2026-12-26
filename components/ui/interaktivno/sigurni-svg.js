@@ -38,8 +38,13 @@ function dekodiraj(tekst) {
 function provjeriVrijednost(ime, vrijednost) {
   if (ime === 'data-naziv') return
   if (/[\\<]|javascript:|\/\*/i.test(vrijednost)) odbij(`nedopuštena vrijednost u ${ime}`)
-  for (const [, funkcija] of vrijednost.matchAll(/([\w-]*)\s*\(/g)) {
-    if (!FUNKCIJE.has(funkcija)) odbij(`nedopuštena funkcija u ${ime}`)
+  // Ime funkcije čita se unatrag od zagrade: regex bi ovdje bio kvadratan.
+  for (let i = vrijednost.indexOf('('); i >= 0; i = vrijednost.indexOf('(', i + 1)) {
+    let kraj = i
+    while (kraj > 0 && /\s/.test(vrijednost[kraj - 1])) kraj--
+    let pocetak = kraj
+    while (pocetak > 0 && /[\w-]/.test(vrijednost[pocetak - 1])) pocetak--
+    if (!FUNKCIJE.has(vrijednost.slice(pocetak, kraj))) odbij(`nedopuštena funkcija u ${ime}`)
   }
   // url() smije pokazivati samo na dio istog crteža.
   if (/url/i.test(vrijednost) && !/^url\(#[A-Za-z_][\w.-]*\)$/.test(vrijednost)) odbij(`vanjska poveznica u ${ime}`)
@@ -99,5 +104,11 @@ export function procitajSvg(izvor) {
     if (!samozatvara) stog.push(cvor)
   }
   if (stog.length || !korijen) odbij('nezatvorena oznaka')
+  // Bez viewBoxa crtež se ne može smanjiti na širinu zaslona, pa ga izvodimo.
+  if (!korijen.atributi.viewBox) {
+    const [w, h] = ['width', 'height'].map((a) => Number(/^\s*(\d+(?:\.\d+)?)(px)?\s*$/.exec(korijen.atributi[a] ?? '')?.[1]))
+    if (!(w > 0 && h > 0)) odbij('crtežu treba viewBox ili brojčani width i height')
+    korijen.atributi.viewBox = `0 0 ${w} ${h}`
+  }
   return korijen
 }

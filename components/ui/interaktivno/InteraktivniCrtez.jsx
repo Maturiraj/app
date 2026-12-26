@@ -10,6 +10,8 @@ const OBLICI = new Set(['path', 'line', 'polyline', 'polygon', 'rect', 'circle',
 const GEOMETRIJA = new Set('d x y x1 y1 x2 y2 cx cy r rx ry width height points transform'.split(' '))
 const uReact = (ime) => (ime.startsWith('data-') ? ime : ime.replace(/-(\w)/g, (_, c) => c.toUpperCase()))
 
+const imaOpis = (c) => typeof c !== 'string' && (c.ime === 'title' || c.ime === 'desc' || c.djeca.some(imaOpis))
+
 function iscrtaj(cvor, postavke, kljuc) {
   if (typeof cvor === 'string') return cvor
   const { prefiks, odabran, opis } = postavke
@@ -23,7 +25,7 @@ function iscrtaj(cvor, postavke, kljuc) {
   // Unutar dijela svaki oblik, i u ugniježđenoj grupi, dobiva nevidljiv širi obris:
   // za pogodak prstom i kao oznaku fokusa koja prati sam dio.
   const uDijelu = Boolean(naziv) || (postavke.uDijelu && cvor.ime === 'g')
-  const djeca = cvor.djeca.map((d, i) => iscrtaj(d, { ...postavke, uDijelu }, i))
+  const djeca = cvor.djeca.map((d, i) => iscrtaj(d, { ...postavke, uDijelu, korijen: false }, i))
   if (uDijelu) {
     djeca.unshift(...cvor.djeca.filter((d) => OBLICI.has(d.ime)).map((d, i) => createElement(d.ime, {
       ...Object.fromEntries(Object.entries(d.atributi).filter(([a]) => GEOMETRIJA.has(a))),
@@ -36,7 +38,8 @@ function iscrtaj(cvor, postavke, kljuc) {
       role: 'button', tabIndex: 0, 'aria-label': naziv, 'aria-pressed': odabran === id,
     })
   }
-  if (cvor.ime === 'svg') {
+  // Ugniježđeni svg ostaje kakav jest.
+  if (postavke.korijen) {
     const sirina = Number(cvor.atributi.width) || Number(cvor.atributi.viewBox?.trim().split(/[\s,]+/)[2]) || undefined
     delete props.width
     delete props.height
@@ -60,7 +63,8 @@ function imenaDijelova(cvor, mapa = new Map()) {
  * opis        kratak opis za čitač zaslona, bez odgovora
  *             uz gotov crtež zadaj key po zadatku, da novi počne od početka
  * nacin       'ispit' (zadano) pokazuje samo naziv dijela; 'skripta' i objašnjenje
- * objasnjenja { id: tekst }, samo za skriptu. U ispitu se ne šalju u preglednik.
+ * objasnjenja { id: tekst }, samo za skriptu. U ispitu komponenta odbija crtež
+ *             s objašnjenjima, title ili desc; očisti ga na poslužitelju (za-ispit.js).
  */
 export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zadatak', nacin = 'ispit', objasnjenja }) {
   const prefiks = `c${useId().replace(/\W/g, '')}-`
@@ -71,11 +75,15 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
   const prsti = useRef(new Map())
   const dodir = useRef({ put: 0, dio: null })
   const izvorneOznake = useRef(new WeakMap())
+  // Klik koji slijedi iza pokazivača već je obrađen na pointerup.
+  const odPokazivaca = useRef(false)
 
   const { stablo, greska } = useMemo(() => {
-    if (svg === undefined) return {}
+    if (svg == null) return {}
     try { return { stablo: procitajSvg(svg) } } catch (e) { return { greska: e.message } }
   }, [svg])
+  const otkriva = nacin !== 'skripta' &&
+    (Object.keys(objasnjenja ?? {}).length > 0 || Boolean(stablo && imaOpis(stablo)))
   const nazivi = useMemo(() => imenaDijelova(stablo), [stablo])
 
   // Novi crtež počinje od početnog prikaza.
@@ -133,17 +141,23 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
     p.style.transform = pogled === POCETNI ? '' :
       `translate(${pogled.x}px, ${pogled.y}px) scale(${pogled.s * stane}) rotate(${pogled.r}deg)`
     for (const oznaka of p.querySelectorAll('svg text')) {
-      if (!izvorneOznake.current.has(oznaka)) izvorneOznake.current.set(oznaka, oznaka.getAttribute('transform'))
-      const izvorno = izvorneOznake.current.get(oznaka)
+      // React isti <text> koristi i za novi crtež. Ako atribut nije onaj koji smo
+      // zadnji upisali, promijenio ga je React i to je novi izvorni.
+      const trenutno = oznaka.getAttribute('transform')
+      const zapamceno = izvorneOznake.current.get(oznaka)
+      const izvorno = zapamceno && zapamceno.zadnje === trenutno ? zapamceno.izvorno : trenutno
       const kutija = pogled.r && oznaka.getBBox?.()
       const uspravno = kutija ? ` rotate(${-pogled.r} ${kutija.x + kutija.width / 2} ${kutija.y + kutija.height / 2})` : ''
       const novo = `${izvorno ?? ''}${uspravno}`.trim()
       if (novo) oznaka.setAttribute('transform', novo)
       else oznaka.removeAttribute('transform')
+      izvorneOznake.current.set(oznaka, { izvorno, zadnje: novo || null })
     }
   })
 
   const spusti = (e) => {
+    if (e.button > 0) return
+    odPokazivaca.current = true
     if (!prsti.current.size) dodir.current = { put: 0, dio: e.target.closest('[data-dio]')?.getAttribute('data-dio') ?? null }
     else dodir.current.put = Infinity
     prsti.current.set(e.pointerId, [e.clientX, e.clientY])
@@ -175,9 +189,17 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
   }
   const digni = (e) => {
     if (!prsti.current.delete(e.pointerId)) return
+    // Klik stiže u istom zadatku; kasniji klik (čitač zaslona) opet vrijedi.
+    setTimeout(() => { odPokazivaca.current = false })
     if (!prsti.current.size && dodir.current.put <= PRAG && dodir.current.dio) odaberi(dodir.current.dio)
   }
-  const otkazi = (e) => { prsti.current.delete(e.pointerId) }
+  const otkazi = (e) => { prsti.current.delete(e.pointerId); odPokazivaca.current = false }
+  // Čitač zaslona aktivira role="button" klikom, bez pokazivača.
+  const klik = (e) => {
+    if (odPokazivaca.current) { odPokazivaca.current = false; return }
+    const dio = e.target.closest('[data-dio]')
+    if (dio) odaberi(dio.getAttribute('data-dio'))
+  }
 
   const tipka = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -201,7 +223,7 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
     e.preventDefault()
   }
 
-  if (greska) return <p className={stil.greska} role="alert">Crtež se ne može prikazati.</p>
+  if (greska || otkriva) return <p className={stil.greska} role="alert">Crtež se ne može prikazati.</p>
 
   const naziv = odabran && nazivi.get(odabran)
   const objasnjenje = nacin === 'skripta' && odabran && objasnjenja && Object.hasOwn(objasnjenja, odabran) ? objasnjenja[odabran] : null
@@ -213,10 +235,10 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
         ref={okvir} className={stil.okvir} tabIndex={0} role="group"
         aria-label={`${opis}. Tipke: plus i minus povećavaju, strelice pomiču, R okreće, 0 vraća na početak.`}
         data-povecan={pogled.s > 1 || undefined}
-        onPointerDown={spusti} onPointerMove={povuci} onPointerUp={digni} onPointerCancel={otkazi} onKeyDown={tipka}
+        onPointerDown={spusti} onPointerMove={povuci} onPointerUp={digni} onPointerCancel={otkazi} onClick={klik} onKeyDown={tipka}
       >
         <div ref={platno} className={stil.platno}>
-          {stablo ? iscrtaj(stablo, { prefiks, odabran, opis }) : children}
+          {stablo ? iscrtaj(stablo, { prefiks, odabran, opis, korijen: true }) : children}
         </div>
       </div>
       <div className={stil.alati}>
