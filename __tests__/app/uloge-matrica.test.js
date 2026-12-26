@@ -101,6 +101,10 @@ describe('učeničke stranice', () => {
     expect(await visit('/dashboard', 'roditelj povezan')).toBe('otvara')
   })
 
+  it.each(['/%64ashboard', '/Dashboard', '//dashboard'])('%s vrijedi kao učenička stranica', async path => {
+    expect(await visit(path, 'roditelj povezan')).toBe('/roditelji/pregled')
+  })
+
   it('slična putanja nije učenička stranica', async () => {
     expect(await visit('/dashboardi', 'roditelj povezan')).toBe('otvara')
   })
