@@ -6,6 +6,11 @@ import { POCETNI, ogranici, povecaj } from './geometrija'
 import stil from './InteraktivniCrtez.module.css'
 
 const PRAG = 6
+// Unutrašnjost zatvorenog oblika bira dio samo ako je oblik malen prema crtežu.
+const MALI_DIO = 0.15
+const zatvoren = (c) => ['rect', 'circle', 'ellipse', 'polygon'].includes(c.ime) || (c.ime === 'path' && /z\s*$/i.test(c.atributi.d ?? ''))
+const geometrija = (c) => Object.fromEntries(Object.entries(c.atributi).filter(([a]) => GEOMETRIJA.has(a)))
+const povrsina = (el) => { const r = el.getBoundingClientRect(); return r.width * r.height }
 const OBLICI = new Set(['path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse'])
 const GEOMETRIJA = new Set('d x y x1 y1 x2 y2 cx cy r rx ry width height points transform'.split(' '))
 const uReact = (ime) => (ime.startsWith('data-') ? ime : ime.replace(/-(\w)/g, (_, c) => c.toUpperCase()))
@@ -25,12 +30,17 @@ function iscrtaj(cvor, postavke, kljuc) {
   // Unutar dijela svaki oblik, i u ugniježđenoj grupi, dobiva nevidljiv širi obris:
   // za pogodak prstom i kao oznaku fokusa koja prati sam dio.
   const uDijelu = Boolean(naziv) || (postavke.uDijelu && cvor.ime === 'g')
-  const djeca = cvor.djeca.map((d, i) => iscrtaj(d, { ...postavke, uDijelu, korijen: false }, i))
+  const sUnutrasnjosti = naziv ? vrsta !== 'mreža' && vrsta !== 'os' : postavke.sUnutrasnjosti
+  const djeca = cvor.djeca.map((d, i) => iscrtaj(d, { ...postavke, uDijelu, sUnutrasnjosti, korijen: false }, i))
   if (uDijelu) {
     djeca.unshift(...cvor.djeca.filter((d) => OBLICI.has(d.ime)).map((d, i) => createElement(d.ime, {
-      ...Object.fromEntries(Object.entries(d.atributi).filter(([a]) => GEOMETRIJA.has(a))),
-      key: `pogodak-${i}`, className: stil.pogodak, 'data-pogodak': true, 'aria-hidden': true,
+      ...geometrija(d), key: `pogodak-${i}`, className: stil.pogodak, 'data-pogodak': true, 'aria-hidden': true,
     })))
+    if (sUnutrasnjosti) {
+      djeca.unshift(...cvor.djeca.filter(zatvoren).map((d, i) => createElement(d.ime, {
+        ...geometrija(d), key: `unutra-${i}`, className: stil.unutra, 'data-unutra': true, 'aria-hidden': true,
+      })))
+    }
   }
   if (naziv) {
     Object.assign(props, {
@@ -195,13 +205,32 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
     prsti.current.set(e.pointerId, novo)
   }
   const digni = (e) => { prsti.current.delete(e.pointerId) }
+  // Iza otkazanog pokazivača nema klika, pa se prijeđeni put zaboravlja.
+  const otkazi = (e) => { prsti.current.delete(e.pointerId); dodir.current.put = 0 }
+  // Dio pod prstom. Prazna sredina malog zatvorenog oblika pripada njegovu dijelu,
+  // ali samo ako tu nema crte ni drugog dijela: ništa se ne crta preko crteža.
+  const dioNaTocki = (e) => {
+    const pogoden = e.target.closest('[data-dio]')
+    const velika = pogoden && !e.target.hasAttribute('data-pogodak') &&
+      (e.target.getAttribute('fill') ?? 'none') !== 'none' &&
+      povrsina(e.target) > MALI_DIO * povrsina(e.target.ownerSVGElement ?? e.target)
+    if (pogoden && !velika) return pogoden
+    const el = okvir.current
+    el.setAttribute('data-trazi', '')
+    const ispod = document.elementsFromPoint?.(e.clientX, e.clientY) ?? []
+    el.removeAttribute('data-trazi')
+    const [najmanji] = ispod
+      .filter((o) => el.contains(o) && o.hasAttribute('data-unutra') && povrsina(o) <= MALI_DIO * povrsina(o.ownerSVGElement ?? o))
+      .sort((a, b) => povrsina(a) - povrsina(b))
+    return najmanji?.closest('[data-dio]') ?? pogoden
+  }
   // Odabir ide samo preko klika (dodir, miš, čitač zaslona), pa nema dvostrukog
   // okidanja ni ovisnosti o tome kada klik stigne. Klik iza povlačenja ili s dva
   // prsta se preskače; detail 0 je klik bez pokazivača i uvijek vrijedi.
   const klik = (e) => {
     const povuceno = dodir.current.put > PRAG && e.detail !== 0
     dodir.current.put = 0
-    const dio = !povuceno && e.target.closest('[data-dio]')
+    const dio = !povuceno && (e.detail ? dioNaTocki(e) : e.target.closest('[data-dio]'))
     if (dio) odaberi(dio.getAttribute('data-dio'))
   }
 
@@ -239,7 +268,7 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
         ref={okvir} className={stil.okvir} tabIndex={0} role="group"
         aria-label={`${opis}. Tipke: plus i minus povećavaju, strelice pomiču, R okreće, 0 vraća na početak.`}
         data-povecan={pogled.s > 1 || undefined}
-        onPointerDown={spusti} onPointerMove={povuci} onPointerUp={digni} onPointerCancel={digni} onClick={klik} onKeyDown={tipka}
+        onPointerDown={spusti} onPointerMove={povuci} onPointerUp={digni} onPointerCancel={otkazi} onClick={klik} onKeyDown={tipka}
       >
         <div ref={platno} className={stil.platno}>
           {stablo ? iscrtaj(stablo, { prefiks, odabran, opis, korijen: true }) : children}

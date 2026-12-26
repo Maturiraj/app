@@ -131,3 +131,17 @@ describe('nalazi pregleda grafa', () => {
     for (const [, desno, t] of oznake) expect(Number(desno) - t.replace(/&#\d+;/g, '-').length * 7).toBeGreaterThanOrEqual(0)
   })
 })
+
+describe('gusti sinus i kosinus', () => {
+  it.each(['sinus', 'kosinus'])('%s: uzorci prate broj perioda', (vrsta) => {
+    const b = 25
+    const [g] = grane(vrsta, p(vrsta, { b }), [-6, 6], [-2, 2])
+    const korak = Math.max(...g.slice(1).map(([x], i) => x - g[i][0]))
+    expect((2 * Math.PI) / b / korak).toBeGreaterThan(20)
+  })
+
+  it('iznad granice odbija', () => {
+    expect(() => grane('sinus', p('sinus', { b: 1000 }), X, Y)).toThrow(RangeError)
+    expect(() => grane('sinus', p('sinus', { a: 0, b: 1000 }), X, Y)).not.toThrow()
+  })
+})

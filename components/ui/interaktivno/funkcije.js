@@ -60,6 +60,10 @@ const bezZagrada = (p) => unutar(p).replace(/^\(|\)$/g, '')
 const kut = (b, c) => tekst([[b, 'x'], [c, '']])
 
 export const NAJVISE_ASIMPTOTA = 200
+export const NAJVISE_PERIODA = 50
+// Toliko uzoraka po periodu da i najrjeđi dio krivulje ostane gladak.
+const PO_PERIODU = 48
+const perioda = ({ a, b }, od, doo) => (a ? (Math.abs(b) * (doo - od)) / (2 * Math.PI) : 0)
 
 const trig = (fn, ime) => ({
   parametri: { a: 1, b: 1, c: 0, d: 0 },
@@ -97,8 +101,8 @@ export const FUNKCIJE = {
     pocetak: ({ p }) => p,
     prekidi: ({ c, p }) => (c ? [p] : []),
   },
-  sinus: trig(Math.sin, 'sin'),
-  kosinus: trig(Math.cos, 'cos'),
+  sinus: { ...trig(Math.sin, 'sin'), perioda },
+  kosinus: { ...trig(Math.cos, 'cos'), perioda },
   tangens: {
     ...trig(Math.tan, 'tg'),
     prekidi: ({ a, b, c }, od, doo) => {
@@ -162,6 +166,9 @@ export function grane(vrsta, p, [od, doo], [dno, vrh], koraka = 400) {
   const eps = (doo - od) * 1e-12
   const start = Math.max(od, def.pocetak?.(p) ?? od)
   if (start >= doo) return []
+  const brojPerioda = def.perioda?.(p, od, doo) ?? 0
+  if (brojPerioda > NAJVISE_PERIODA) throw new RangeError('previše perioda u prozoru')
+  const gustoca = Math.max(koraka, Math.ceil(brojPerioda * PO_PERIODU))
   const prekidi = (def.prekidi?.(p, od, doo) ?? []).filter((x) => x >= start && x <= doo)
   const granice = [start, ...prekidi, ...(def.lomovi?.(p) ?? []).filter((x) => x > start && x < doo), doo].sort((a, b) => a - b)
   const izlaz = []
@@ -172,7 +179,7 @@ export function grane(vrsta, p, [od, doo], [dno, vrh], koraka = 400) {
     const desno = granice[i + 1] - (prekidi.includes(granice[i + 1]) ? eps : 0)
     if (prekidi.includes(granice[i])) zavrsi()
     if (!(desno > lijevo)) continue
-    const n = Math.max(8, Math.ceil((koraka * (desno - lijevo)) / (doo - od)))
+    const n = Math.max(8, Math.ceil((gustoca * (desno - lijevo)) / (doo - od)))
     let prethodna = null
     for (let j = 0; j <= n; j++) {
       const t = (1 - Math.cos((Math.PI * j) / n)) / 2

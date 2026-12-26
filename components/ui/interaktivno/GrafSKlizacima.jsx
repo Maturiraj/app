@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 import InteraktivniCrtez from './InteraktivniCrtez'
-import { FUNKCIJE, NAJVISE_ASIMPTOTA, imaVrstu, rijeci, tocan, vrijednostZapis } from './funkcije'
+import { FUNKCIJE, NAJVISE_ASIMPTOTA, NAJVISE_PERIODA, imaVrstu, rijeci, tocan, vrijednostZapis } from './funkcije'
 import { grafSvg } from './graf-svg'
 import stil from './GrafSKlizacima.module.css'
 
@@ -32,11 +32,15 @@ function pripremi(funkcije, x) {
       klizaci.push({ kljuc, min: p.min, max: p.max, korak: p.korak })
     }
     if (Object.keys(opis.parametri ?? {}).some((k) => !Object.hasOwn(def.parametri, k))) return NEMOGUC
-    // Broj asimptota tangensa, uz najveći |b| koji klizač dopušta.
+    // Broj asimptota i perioda, uz najveći |b| koji klizač dopušta.
     const k = klizaci.find((c) => c.kljuc === 'b')
     const b = k ? Math.max(Math.abs(k.min), Math.abs(k.max)) : Math.abs(parametri.b)
     if (opis.vrsta === 'tangens' && (b * (x[1] - x[0])) / Math.PI > NAJVISE_ASIMPTOTA) {
       return { greska: 'Graf se ne može prikazati: previše asimptota u prozoru. Suzi raspon x ili smanji b.' }
+    }
+    const imaA = parametri.a || klizaci.some((c) => c.kljuc === 'a')
+    if (['sinus', 'kosinus'].includes(opis.vrsta) && imaA && (b * (x[1] - x[0])) / (2 * Math.PI) > NAJVISE_PERIODA) {
+      return { greska: 'Graf se ne može prikazati: previše perioda u prozoru. Suzi raspon x ili smanji b.' }
     }
     const ime = IMENA[i]
     izlaz.push({ vrsta: opis.vrsta, ime, naziv: String(opis.naziv ?? `Graf funkcije ${ime}`), parametri, klizaci })

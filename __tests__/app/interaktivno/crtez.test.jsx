@@ -152,3 +152,67 @@ describe('InteraktivniCrtez', () => {
     expect(css).not.toMatch(/\[data-dio\]:focus-visible\)\s*\{[^}]*outline: 3px/)
   })
 })
+
+describe('dodir u sredinu zatvorenog dijela', () => {
+  const g = (id, naziv, d, vrsta = 'linija') => `<g id="${id}" data-vrsta="${vrsta}" data-naziv="${naziv}">${d}</g>`
+  const svg = '<svg viewBox="0 0 100 100">' +
+    g('r', 'Otpornik', '<path d="M0 0H20V10H0Z"/>') +
+    g('t', 'Točka', '<circle cx="10" cy="5" r="2"/>', 'točka') +
+    g('v', 'Veliki', '<polygon points="0,0 90,0 90,90" fill="red"/>', 'ploha') +
+    g('m', 'Mreža', '<path d="M0 0H5V5Z"/>', 'mreža') +
+    '</svg>'
+  // happy-dom nema mjere ni elementsFromPoint: zadajemo ih po obliku.
+  const mjere = (el, a) => { el.getBoundingClientRect = () => ({ width: a, height: a, left: 0, top: 0 }) }
+  function priprema() {
+    const { container } = render(<InteraktivniCrtez svg={svg} />)
+    const unutra = (ime) => screen.getByRole('button', { name: ime }).querySelector('[data-unutra]')
+    mjere(container.querySelector('svg'), 100)
+    return { container, unutra }
+  }
+  const tapni = (cilj, ispod) => {
+    document.elementsFromPoint = () => ispod
+    fireEvent.click(cilj, { detail: 1 })
+    delete document.elementsFromPoint
+  }
+  const odabran = () => screen.queryByText(/^Odabrano:/)?.textContent
+
+  it('prazna sredina bira dio, a manji dio unutar njega ima prednost', () => {
+    const { container, unutra } = priprema()
+    mjere(unutra('Otpornik'), 20)
+    mjere(unutra('Točka'), 4)
+    tapni(container.querySelector('svg'), [unutra('Otpornik')])
+    expect(odabran()).toBe('Odabrano: Otpornik.')
+    tapni(container.querySelector('svg'), [unutra('Otpornik'), unutra('Točka')])
+    expect(odabran()).toBe('Odabrano: Točka.')
+  })
+
+  it('crta drugog dijela ne gubi dodir, a velika obojena ploha ispod daje prednost malom', () => {
+    const { unutra } = priprema()
+    mjere(unutra('Otpornik'), 20)
+    const tocka = screen.getByRole('button', { name: 'Točka' }).querySelector('[data-pogodak]')
+    tapni(tocka, [unutra('Otpornik')])
+    expect(odabran()).toBe('Odabrano: Točka.')
+    const ploha = screen.getByRole('button', { name: 'Veliki' }).querySelector('polygon:not([data-unutra], [data-pogodak])')
+    mjere(ploha, 90)
+    tapni(ploha, [unutra('Otpornik')])
+    expect(odabran()).toBe('Odabrano: Otpornik.')
+  })
+
+  it('veliki zatvoreni dio i mreža nisu ljepljivi', () => {
+    const { container, unutra } = priprema()
+    mjere(unutra('Veliki'), 90)
+    tapni(container.querySelector('svg'), [unutra('Veliki')])
+    expect(odabran()).toBeUndefined()
+    expect(screen.getByRole('button', { name: 'Mreža' }).querySelector('[data-unutra]')).toBeNull()
+  })
+
+  it('nakon otkazanog dodira sljedeći klik vrijedi', () => {
+    render(<InteraktivniCrtez svg={SVG} />)
+    const dio = screen.getByRole('button', { name: 'Os x' })
+    fireEvent.pointerDown(dio, { pointerId: 1, button: 0, clientX: 0, clientY: 0 })
+    fireEvent.pointerMove(dio, { pointerId: 1, buttons: 1, clientX: 40, clientY: 0 })
+    fireEvent.pointerCancel(dio, { pointerId: 1 })
+    fireEvent.click(dio, { detail: 1 })
+    expect(dio.getAttribute('aria-pressed')).toBe('true')
+  })
+})

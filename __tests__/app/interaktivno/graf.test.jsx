@@ -99,3 +99,13 @@ describe('nalazi pregleda', () => {
     expect(renderToString(<GrafSKlizacima funkcije={b(1)} />)).not.toContain('type="range"')
   })
 })
+
+describe('previše perioda', () => {
+  it.each([
+    [{ b: 1000 }],
+    [{ b: { vrijednost: 1, min: 1, max: 100, korak: 1 } }],
+  ])('daje jasnu grešku: %o', (parametri) => {
+    render(<GrafSKlizacima funkcije={[{ vrsta: 'sinus', parametri }]} nacin="skripta" />)
+    expect(screen.getByRole('alert').textContent).toContain('perioda')
+  })
+})
