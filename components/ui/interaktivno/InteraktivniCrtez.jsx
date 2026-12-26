@@ -65,8 +65,10 @@ function imenaDijelova(cvor, mapa = new Map()) {
  * nacin       'ispit' (zadano) pokazuje samo naziv dijela; 'skripta' i objašnjenje
  * objasnjenja { id: tekst }, samo za skriptu. U ispitu komponenta odbija crtež
  *             s objašnjenjima, title ili desc; očisti ga na poslužitelju (za-ispit.js).
+ * kljuc       prikaz se vraća na početak kad se promijeni (zadano: sam svg)
+ * onVrati     poziva se uz „Vrati na početak”
  */
-export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zadatak', nacin = 'ispit', objasnjenja }) {
+export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zadatak', nacin = 'ispit', objasnjenja, kljuc, onVrati }) {
   const prefiks = `c${useId().replace(/\W/g, '')}-`
   const [pogled, setPogled] = useState(POCETNI)
   const [odabran, setOdabran] = useState(null)
@@ -85,9 +87,10 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
   const nazivi = useMemo(() => imenaDijelova(stablo), [stablo])
 
   // Novi crtež počinje od početnog prikaza.
-  const [prikazan, setPrikazan] = useState(svg)
-  if (prikazan !== svg) {
-    setPrikazan(svg)
+  const oznakaCrteza = kljuc ?? svg
+  const [prikazan, setPrikazan] = useState(oznakaCrteza)
+  if (prikazan !== oznakaCrteza) {
+    setPrikazan(oznakaCrteza)
     setPogled(POCETNI)
     setOdabran(null)
   }
@@ -102,7 +105,7 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
     setPogled((p) => ogranici({ ...p, x: p.x + dx, y: p.y + dy }, w, h))
   }
   const okreni = () => setPogled((p) => ({ ...p, r: (p.r + 90) % 360 }))
-  const vrati = () => { setPogled(POCETNI); setOdabran(null) }
+  const vrati = () => { setPogled(POCETNI); setOdabran(null); onVrati?.() }
   const odaberi = (id) => setOdabran((stari) => (stari === id ? null : id))
   const odSredine = (e) => {
     const b = okvir.current.getBoundingClientRect()
