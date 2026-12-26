@@ -1,6 +1,6 @@
 import LegalPage, { Prazno } from '@/components/layout/LegalPage'
 
-export const metadata = { title: 'Impressum', alternates: { canonical: '/impressum' } }
+export const metadata = { title: 'Impressum', robots: { index: false, follow: false } }
 
 export default function Impressum() {
   return (

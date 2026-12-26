@@ -1,13 +1,13 @@
 import LegalPage, { Prazno } from '@/components/layout/LegalPage'
 
-export const metadata = { title: 'Uvjeti korištenja', alternates: { canonical: '/uvjeti' } }
+export const metadata = { title: 'Uvjeti korištenja', robots: { index: false, follow: false } }
 
 export default function Uvjeti() {
   return (
     <LegalPage title="Uvjeti korištenja" sections={[
       ['Tko pruža uslugu', <p key="1">Maturiraj.hr pruža <Prazno>naziv, adresa i OIB izdavača</Prazno>.</p>],
       ['Što je Maturiraj', <p key="2">Alat za pripremu državne mature i prijemnih ispita: skripte, ispiti s timerom, plan učenja, kalkulator bodova i, uz pretplatu, dodatne funkcije. Nije službena stranica NCVVO-a ni ministarstva. Rokove i pravila ispita provjeri na službenim izvorima.</p>],
-      ['Korisnički račun', <p key="3">Dio funkcija traži prijavu. Čuvaj lozinku i ne dijeli račun. Najniža dob za samostalnu registraciju: <Prazno>dob i pravilo o pristanku roditelja</Prazno>.</p>],
+      ['Korisnički račun', <p key="3">Usluga je namijenjena osobama od 16 godina naviše. Dio funkcija traži prijavu. Čuvaj lozinku i ne dijeli račun.</p>],
       ['AI odgovori', <p key="4">AI funkcije mogu pogriješiti. Važne tvrdnje provjeri u udžbeniku ili kod nastavnika. Ne upisuj osjetljive osobne podatke.</p>],
       ['Rezultati', <p key="5">Ne jamčimo ocjenu, broj bodova ni upis na studij. Izračuni kalkulatora su informativni.</p>],
       ['Pretplata i plaćanje', <p key="6">Online naplata trenutačno nije uključena, a prikazane cijene su informativne. Uvjeti plaćanja, raskida i povrata bit će navedeni prije uključivanja naplate: <Prazno>pravo na jednostrani raskid i povrat</Prazno>.</p>],
