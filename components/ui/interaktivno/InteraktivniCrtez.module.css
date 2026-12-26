@@ -1,0 +1,40 @@
+.crtez { --crtez-odabir: #ff8a4c; color: var(--text); -webkit-tap-highlight-color: transparent; }
+:global([data-theme='light']) .crtez { --crtez-odabir: #d9480f; }
+
+.okvir {
+  position: relative; display: grid; align-content: center; overflow: hidden;
+  min-height: 240px; padding: 10px 4px; border-radius: 12px; border: 1px solid var(--bdr-hi, rgba(128,128,128,.35));
+  touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none;
+}
+.okvir[data-povecan] { touch-action: none; cursor: grab; }
+.platno { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; transform-origin: center; }
+.platno > svg { max-width: 100%; height: auto; }
+.svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+
+.pogodak { fill: none !important; stroke: transparent !important; stroke-width: 22px !important; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+.okvir :global([data-dio]) { cursor: pointer; outline: none; }
+/* Fokus prati sam dio: puni obris iza crte, umjesto pravokutnika oko cijelog dijela. */
+.okvir :global([data-dio]:focus-visible) .pogodak { stroke: var(--crtez-odabir) !important; stroke-width: 10px !important; stroke-linecap: round; stroke-linejoin: round; }
+.okvir :global([data-dio][data-odabran]:focus-visible) .pogodak { stroke-opacity: .45; }
+.okvir :global([data-dio][data-vrsta='mreža']:focus-visible) .pogodak { stroke-width: 4px !important; stroke-opacity: .45; }
+.okvir :global([data-dio]:focus-visible) text { text-decoration: underline; font-weight: 700; }
+.okvir :global([data-odabran]) :is(path, line, polyline, polygon, rect, circle, ellipse):not(.pogodak) {
+  stroke: var(--crtez-odabir) !important; stroke-width: 4px; vector-effect: non-scaling-stroke;
+}
+.okvir :global([data-odabran][data-vrsta='točka']) :is(circle, ellipse, path, rect, polygon):not(.pogodak),
+.okvir :global([data-odabran]) text { fill: var(--crtez-odabir) !important; }
+.okvir :global([data-odabran][data-vrsta='mreža']) :is(path, line, polyline):not(.pogodak) { stroke-width: 1.5px; }
+.okvir :global([data-odabran][data-vrsta='ploha']) :is(path, polygon, rect, circle, ellipse):not(.pogodak) {
+  fill: var(--crtez-odabir) !important; fill-opacity: .35;
+}
+
+.alati { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.alati button {
+  min-width: 44px; min-height: 44px; padding: 8px 10px; border-radius: 12px; cursor: pointer;
+  font: 600 16px var(--fb, system-ui), sans-serif; color: inherit; background: transparent;
+  border: 1px solid var(--muted, #888);
+}
+.okvir:focus-visible, .alati button:focus-visible { outline: 3px solid var(--crtez-odabir); outline-offset: 2px; }
+.stanje { min-height: 1.6em; margin: 6px 0 0; font-weight: 600; }
+.objasnjenje { margin-top: 6px; }
+.greska { color: var(--muted, #888); }
