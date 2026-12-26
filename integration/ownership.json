@@ -1813,6 +1813,7 @@
     "skripte": {
       "identityPaths": [
         "__tests__/skripte/engleski-skripte.test.jsx",
+        "__tests__/skripte/hrvatski-2027.test.jsx",
         "__tests__/skripte/kemija-viewer.test.jsx",
         "app/skripte/components/NavLoadingBar.jsx",
         "app/skripte/data.js",
@@ -1914,6 +1915,9 @@
         "app/skripte/data/hrv-components/H16_CitatnikTab.jsx",
         "app/skripte/data/hrv-components/H16_PojmovnikTab.jsx",
         "app/skripte/data/hrv-components/chapters.js",
+        "app/skripte/data/hrv-components/esejDjela2027.js",
+        "app/skripte/data/hrv-components/hrvKatalog.js",
+        "app/skripte/data/hrv-components/hrvPisanje.js",
         "app/skripte/data/hrv-components/index.js",
         "app/skripte/data/hrv-components/poglavlje01.jsx",
         "app/skripte/data/hrv-components/poglavlje02.jsx",
