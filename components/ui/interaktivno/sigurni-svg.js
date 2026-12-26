@@ -12,7 +12,7 @@ const ATRIBUTI = new Set(('id viewBox width height preserveAspectRatio d x y x1 
   'stroke-linejoin stroke-miterlimit opacity vector-effect paint-order font-family font-size font-style font-weight ' +
   'letter-spacing text-anchor dominant-baseline text-decoration baseline-shift marker-start marker-mid marker-end ' +
   'markerWidth markerHeight markerUnits refX refY orient clip-path clip-rule clipPathUnits patternUnits ' +
-  'patternContentUnits patternTransform data-vrsta data-naziv').split(' '))
+  'patternContentUnits patternTransform pointer-events data-vrsta data-naziv').split(' '))
 
 const FUNKCIJE = new Set(['var', 'url', 'rgb', 'rgba', 'hsl', 'hsla', 'light-dark', 'translate', 'rotate', 'scale', 'matrix', 'skewX', 'skewY'])
 const NAJVISE_ZNAKOVA = 500_000

@@ -27,10 +27,19 @@ describe('GrafSKlizacima', () => {
     render(<GrafSKlizacima funkcije={F} nacin="skripta" />)
     const prije = d()
     fireEvent.change(screen.getByRole('slider'), { target: { value: '2.5' } })
-    expect(screen.getByText('f(x) = 2,5x')).toBeTruthy()
+    expect(document.querySelector('[data-formula]').textContent).toBe('f(x) = 2,5x')
     expect(d()).not.toBe(prije)
     fireEvent.click(screen.getByRole('button', { name: 'Vrati na početak' }))
     expect(d()).toBe(prije)
+  })
+
+  it('dodir koji je postao listanje vraća vrijednost klizača', () => {
+    render(<GrafSKlizacima funkcije={F} nacin="skripta" />)
+    const klizac = screen.getByRole('slider')
+    fireEvent.pointerDown(klizac, { pointerType: 'touch' })
+    fireEvent.change(klizac, { target: { value: '-2' } })
+    fireEvent.pointerCancel(klizac, { pointerType: 'touch' })
+    expect(klizac.value).toBe('1')
   })
 
   it('klizač ne poništava povećanje', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FUNKCIJE, broj, grane } from '@/components/ui/interaktivno/funkcije'
+import { FUNKCIJE, broj, grane, rijeci } from '@/components/ui/interaktivno/funkcije'
 import { grafSvg, korakOsi } from '@/components/ui/interaktivno/graf-svg'
 import { procitajSvg } from '@/components/ui/interaktivno/sigurni-svg'
 
@@ -63,13 +63,17 @@ describe('funkcije', () => {
   it('zapis ima decimalni zarez i ispravne predznake', () => {
     expect(broj(-0.5)).toBe('−0,5')
     expect(broj(0.1 + 0.2)).toBe('0,3')
-    expect(FUNKCIJE.kvadratna.zapis({ a: -1, b: 2.5, c: -3 })).toBe('−x² + 2,5x − 3')
-    expect(FUNKCIJE.linearna.zapis({ a: 0, b: 0 })).toBe('0')
-    expect(FUNKCIJE.apsolutna.zapis({ a: 1, p: -2, q: 0 })).toBe('|x + 2|')
-    expect(FUNKCIJE.eksponencijalna.zapis({ a: 2, k: 1, c: 3, d: -1 })).toBe('3·2^x − 1')
-    expect(FUNKCIJE.reciprocna.zapis({ a: -4, p: 1, q: 2 })).toBe('−4/(x − 1) + 2')
-    expect(FUNKCIJE.logaritamska.zapis({ a: 2, c: 1, p: 1, q: 0 })).toBe('log₂ (x − 1)')
-    expect(FUNKCIJE.logaritamska.zapis({ a: 2.5, c: 1, p: 0, q: 0 })).toBe('log po bazi 2,5 od x')
+    const zapis = (vrsta, par) => rijeci(FUNKCIJE[vrsta].zapis(p(vrsta, par)))
+    expect(zapis('kvadratna', { a: -1, b: 2.5, c: -3 })).toBe('−x² + 2,5x − 3')
+    expect(zapis('linearna', { a: 0, b: 0 })).toBe('0')
+    expect(zapis('apsolutna', { p: -2 })).toBe('|x + 2|')
+    expect(zapis('sinus', { a: -0.5, b: 0.5 })).toBe('−0,5·sin(0,5x)')
+    expect(zapis('eksponencijalna', { c: 3, d: -1 })).toBe('3·2 na x − 1')
+    expect(FUNKCIJE.eksponencijalna.zapis(p('eksponencijalna'))).toEqual(['2', { eks: 'x' }])
+    expect(zapis('logaritamska', { a: 1.2 })).toBe('log po bazi 1,2 od x')
+    expect(FUNKCIJE.logaritamska.zapis(p('logaritamska', { p: 1 }))).toEqual(['log', { ind: '2' }, ' (x − 1)'])
+    expect(zapis('reciprocna', { a: -4, p: 1, q: 2 })).toBe('−4 kroz (x − 1) + 2')
+    expect(FUNKCIJE.reciprocna.zapis(p('reciprocna', { a: 2, p: 1 }))).toEqual([{ br: '2', naz: 'x − 1' }])
     expect(korakOsi(12)).toBe(2)
   })
 
@@ -78,5 +82,11 @@ describe('funkcije', () => {
     expect(() => procitajSvg(svg)).not.toThrow()
     expect(svg).not.toContain('<script')
     expect(svg).toContain('π/2')
+  })
+
+  it('brojevi na osima crtaju se iznad krivulje, s podlogom', () => {
+    const svg = grafSvg({ funkcije: [{ vrsta: 'linearna', ime: 'f', naziv: 'f', parametri: p('linearna') }], x: X, y: Y })
+    expect(svg.indexOf('stroke="var(--bg)"')).toBeGreaterThan(svg.indexOf('id="f-0"'))
+    expect(() => procitajSvg(svg)).not.toThrow()
   })
 })

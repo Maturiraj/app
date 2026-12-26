@@ -8,21 +8,39 @@ export function broj(v) {
   return String(zaokruzen === 0 ? 0 : zaokruzen).replace('.', ',').replace('-', MINUS)
 }
 
-// Zbroj članova [koeficijent, simbol]: preskače nule i jedinice uz simbol.
+// Zapis je niz dijelova: tekst, { eks }, { ind } ili { br, naz } (razlomak).
+export const rijeci = (dijelovi) => dijelovi.map((d) => {
+  if (typeof d === 'string') return d
+  if (d.eks) return ` na ${d.eks}`
+  if (d.ind) return ` po bazi ${d.ind} od`
+  return `${d.br} kroz (${d.naz})`
+}).join('')
+
+// Zbroj članova [koeficijent, ...simbol]: preskače nule i jedinice uz simbol.
 function zbroj(clanovi) {
-  let izlaz = ''
-  for (const [k, simbol] of clanovi) {
+  const izlaz = []
+  for (const [k, ...simbol] of clanovi) {
     if (Math.abs(k) < 1e-9) continue
-    const iznos = simbol && Math.abs(Math.abs(k) - 1) < 1e-9 ? '' : broj(Math.abs(k))
-    const znak = k < 0 ? (izlaz ? ` ${MINUS} ` : MINUS) : izlaz ? ' + ' : ''
-    izlaz += znak + iznos + (iznos && /^[0-9(]/.test(simbol) ? '·' : '') + simbol
+    const prvi = simbol.find((d) => d !== '') ?? ''
+    const iznos = prvi && Math.abs(Math.abs(k) - 1) < 1e-9 ? '' : broj(Math.abs(k))
+    const znak = k < 0 ? (izlaz.length ? ` ${MINUS} ` : MINUS) : izlaz.length ? ' + ' : ''
+    // Točka pred brojem, zagradom i imenom funkcije: 2·3^x, −0,5·sin(x), ali 2x.
+    const tocka = iznos && typeof prvi === 'string' && /^([0-9(]|sin|cos|tg|log)/.test(prvi) ? '·' : ''
+    izlaz.push(znak + iznos + tocka, ...simbol)
   }
-  return izlaz || '0'
+  const spojeno = []
+  for (const d of izlaz) {
+    if (d === '') continue
+    if (typeof d === 'string' && typeof spojeno.at(-1) === 'string') spojeno[spojeno.length - 1] += d
+    else spojeno.push(d)
+  }
+  return spojeno.length ? spojeno : ['0']
 }
-// Cijela baza ide u indeks (log₂); ostale se ispisuju riječima.
-const logBaze = (a) => (Number.isInteger(a) ? `log${String(a).replace(/\d/g, (z) => '₀₁₂₃₄₅₆₇₈₉'[z])}` : `log po bazi ${broj(a)} od`)
+// Cijeli zbroj kao jedan tekst, za izraze bez eksponenata i razlomaka.
+const tekst = (clanovi) => zbroj(clanovi).join('')
 const unutar = (p) => (Math.abs(p) < 1e-9 ? 'x' : `(x ${p > 0 ? MINUS : '+'} ${broj(Math.abs(p))})`)
-const kut = (b, c) => zbroj([[b, 'x'], [c, '']])
+const bezZagrada = (p) => unutar(p).replace(/^\(|\)$/g, '')
+const kut = (b, c) => tekst([[b, 'x'], [c, '']])
 
 const trig = (fn, ime) => ({
   parametri: { a: 1, b: 1, c: 0, d: 0 },
@@ -47,7 +65,7 @@ export const FUNKCIJE = {
     parametri: { a: 2, k: 1, c: 1, d: 0 },
     valjano: ({ a }) => a > 0,
     f: (x, { a, k, c, d }) => c * a ** (k * x) + d,
-    zapis: ({ a, k, c, d }) => zbroj([[c, (k === 1 ? `${broj(a)}^x` : `${broj(a)}^(${zbroj([[k, 'x']])})`)], [d, '']]),
+    zapis: ({ a, k, c, d }) => zbroj([[c, broj(a), { eks: tekst([[k, 'x']]) }], [d, '']]),
     vodoravne: ({ d }) => [d],
   },
   // c · log_a(x − p) + q
@@ -55,7 +73,7 @@ export const FUNKCIJE = {
     parametri: { a: 2, c: 1, p: 0, q: 0 },
     valjano: ({ a }) => a > 0 && Math.abs(a - 1) > 1e-9,
     f: (x, { a, c, p, q }) => (x > p ? (c * Math.log(x - p)) / Math.log(a) + q : NaN),
-    zapis: ({ a, c, p, q }) => zbroj([[c, `${logBaze(a)} ${unutar(p)}`], [q, '']]),
+    zapis: ({ a, c, p, q }) => zbroj([[c, 'log', { ind: broj(a) }, ` ${unutar(p)}`], [q, '']]),
     pocetak: ({ p }) => p,
     prekidi: ({ p }) => [p],
   },
@@ -77,14 +95,14 @@ export const FUNKCIJE = {
   apsolutna: {
     parametri: { a: 1, p: 0, q: 0 },
     f: (x, { a, p, q }) => a * Math.abs(x - p) + q,
-    zapis: ({ a, p, q }) => zbroj([[a, `|${unutar(p).replace(/^\(|\)$/g, '')}|`], [q, '']]),
+    zapis: ({ a, p, q }) => zbroj([[a, `|${bezZagrada(p)}|`], [q, '']]),
     lomovi: ({ p }) => [p],
   },
   // a / (x − p) + q
   reciprocna: {
     parametri: { a: 1, p: 0, q: 0 },
     f: (x, { a, p, q }) => (x === p ? NaN : a / (x - p) + q),
-    zapis: ({ a, p, q }) => zbroj([[Math.sign(a), `${broj(Math.abs(a))}/${unutar(p)}`], [q, '']]),
+    zapis: ({ a, p, q }) => zbroj([[Math.sign(a), { br: broj(Math.abs(a)), naz: bezZagrada(p) }], [q, '']]),
     prekidi: ({ a, p }) => (a ? [p] : []),
     vodoravne: ({ a, q }) => (a ? [q] : []),
   },

@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import InteraktivniCrtez from './InteraktivniCrtez'
-import { FUNKCIJE, broj, imaVrstu } from './funkcije'
+import { FUNKCIJE, broj, imaVrstu, rijeci } from './funkcije'
 import { grafSvg } from './graf-svg'
 import stil from './GrafSKlizacima.module.css'
 
@@ -33,6 +33,23 @@ function pripremi(funkcije) {
   return izlaz
 }
 
+function Formula({ ime, dijelovi }) {
+  return (
+    <p className={stil.formula}>
+      <span className={stil.skriveno}>{`${ime}(x) = ${rijeci(dijelovi)}`}</span>
+      <span aria-hidden="true" data-formula>
+        {`${ime}(x) = `}
+        {dijelovi.map((d, i) => {
+          if (typeof d === 'string') return d
+          if (d.eks) return <sup key={i}>{d.eks}</sup>
+          if (d.ind) return <sub key={i}>{d.ind}</sub>
+          return <span key={i} className={stil.razlomak}><span>{d.br}</span><span>{d.naz}</span></span>
+        })}
+      </span>
+    </p>
+  )
+}
+
 /**
  * Graf funkcija iz zatvorenog popisa, s klizačima.
  *
@@ -48,6 +65,8 @@ function pripremi(funkcije) {
 export default function GrafSKlizacima({ funkcije, x = [-6, 6], y = [-5, 5], piOs = false, nacin = 'ispit', klizaciUIspitu = false, asimptote, opis = 'Graf funkcije' }) {
   const [pomaci, setPomaci] = useState({})
   const [prije, setPrije] = useState(funkcije)
+  // Vrijednost na početku dodira, da je vratimo ako se pokret pokaže listanjem.
+  const dodir = useRef(null)
   const pripremljene = useMemo(() => pripremi(funkcije), [funkcije])
   const otisak = JSON.stringify([funkcije, x, y])
 
@@ -71,11 +90,9 @@ export default function GrafSKlizacima({ funkcije, x = [-6, 6], y = [-5, 5], piO
     <div className={stil.graf}>
       <InteraktivniCrtez svg={svg} kljuc={otisak} opis={opis} onVrati={() => setPomaci({})} />
       {skripta && trenutne.map((f) => (
-        <p key={f.ime} className={stil.formula}>
-          {FUNKCIJE[f.vrsta].valjano?.(f.parametri) === false
-            ? `${f.ime} za ove vrijednosti nije definirana.`
-            : `${f.ime}(x) = ${FUNKCIJE[f.vrsta].zapis(f.parametri)}`}
-        </p>
+        FUNKCIJE[f.vrsta].valjano?.(f.parametri) === false
+          ? <p key={f.ime} className={stil.formula}>{`${f.ime} za ove vrijednosti nije definirana.`}</p>
+          : <Formula key={f.ime} ime={f.ime} dijelovi={FUNKCIJE[f.vrsta].zapis(f.parametri)} />
       ))}
       {klizaci && trenutne.flatMap((f, i) => f.klizaci.map((k) => {
         const id = `${i}.${k.kljuc}`
@@ -87,6 +104,13 @@ export default function GrafSKlizacima({ funkcije, x = [-6, 6], y = [-5, 5], piO
             <input
               type="range" min={k.min} max={k.max} step={k.korak} value={vrijednost} aria-valuetext={broj(vrijednost)} aria-label={naziv}
               onChange={(e) => setPomaci((p) => ({ ...p, [id]: Number(e.target.value) }))}
+              onPointerDown={(e) => { dodir.current = e.pointerType === 'mouse' ? null : { id, vrijednost } }}
+              onPointerUp={() => { dodir.current = null }}
+              onPointerCancel={() => {
+                const pocetak = dodir.current
+                dodir.current = null
+                if (pocetak?.id === id) setPomaci((p) => ({ ...p, [id]: pocetak.vrijednost }))
+              }}
             />
           </label>
         )
