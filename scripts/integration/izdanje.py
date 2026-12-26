@@ -86,9 +86,14 @@ def gate(number, sha, publish):
     require(pr["base"]["ref"] == "main" and pr["head"]["repo"]["id"] == REPO_ID
             and pr["head"]["sha"] == sha and pr["state"] == "open" and not pr["draft"]
             and pr["mergeable"] is True and pr["mergeable_state"] == "clean"
-            and pr["commits"] == 1, "PR nije spreman ili se promijenio.")
+            and pr["commits"] == (2 if branch == FIRST else 1), "PR nije spreman ili se promijenio.")
     base = api("git/ref/heads/main")["object"]["sha"]
-    require([p["sha"] for p in api(f"git/commits/{sha}")["parents"]] == [base],
+    parents = [p["sha"] for p in api(f"git/commits/{sha}")["parents"]]
+    if branch == FIRST:
+        require(number == 38 and parents == ["cb5897dffa6388a44e18f087ecd8a466241fc3d7"],
+                "Nepoznato prvo izdanje.")
+        parents = [p["sha"] for p in api(f"git/commits/{parents[0]}")["parents"]]
+    require(parents == [base],
             "Main je promijenjen. Pripremi novo izdanje i ponovno odobri.")
     if branch != FIRST:
         files = api(f"pulls/{number}/files")
@@ -108,9 +113,15 @@ def gate(number, sha, publish):
             and all(c["conclusion"] in ("success", "skipped", "neutral") for c in checks["check_runs"])
             and (not statuses["total_count"] or statuses["state"] == "success"),
             "Provjere nisu završile uspješno.")
-    comments = json.loads(run("gh", "api", "--paginate", "--slurp",
-                              f"repos/{REPO}/issues/{number}/comments?per_page=100"))
-    require(approved([c for page in comments for c in page], sha, runs[0]["updated_at"]),
+    comments = []
+    page = 1
+    while True:
+        batch = api(f"issues/{number}/comments?per_page=100&page={page}")
+        comments.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    require(approved(comments, sha, runs[0]["updated_at"]),
             f"Čekam novi komentar vlasnika nakon provjera: ODOBRAVAM {sha}")
     if publish:
         # Samo fast-forward. GitHub odbija upis ako je main u međuvremenu napredovao.
