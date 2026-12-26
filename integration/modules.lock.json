@@ -53,7 +53,7 @@
   ],
   "modules": {
     "administracija": {
-      "baseCommit": "ca8ed77a2893750dfdb47800b2c54b7480b5833d",
+      "baseCommit": "fae63ef81cf2005d7bb9de18b7eb5c20286a9c29",
       "pathCommits": {},
       "deleted": []
     },
@@ -68,7 +68,7 @@
       "deleted": []
     },
     "ai-profesor": {
-      "baseCommit": "03a999d4c616d77b0a930e6bc2a40804083b06ac",
+      "baseCommit": "990f048639618814351c957ef8f7d7114588a0a1",
       "pathCommits": {},
       "deleted": []
     },
@@ -110,7 +110,7 @@
       "deleted": []
     },
     "ispiti": {
-      "baseCommit": "6d9760f4c2a35b60ac2a73a05e095b46b0116a89",
+      "baseCommit": "97fe917c0cd11adab15ba4af08539e5992e9df9a",
       "pathCommits": {},
       "deleted": []
     },
@@ -125,7 +125,7 @@
       "deleted": []
     },
     "medicinar": {
-      "baseCommit": "328b87ce93a6bd1c4c606965eb8b765be463295d",
+      "baseCommit": "26557187fae11e0c2c7ebcb1440818338280e6b2",
       "pathCommits": {},
       "deleted": []
     },
@@ -145,27 +145,27 @@
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "b656f150a111794e4ce22be611b8990d938fde11",
+      "baseCommit": "f38ca7b1b47e6bac708c1cd0ddfd33c9737c56e8",
       "pathCommits": {},
       "deleted": []
     },
     "prijemni": {
-      "baseCommit": "be902ac9f594cddebd6bc23e4b59ea14770a7675",
+      "baseCommit": "e66639bbbb054ee65ed5a86b35dd72e9020e6ca1",
       "pathCommits": {},
       "deleted": []
     },
     "racuni": {
-      "baseCommit": "50515bfe6564b5530841d377600b0cc987ccca84",
+      "baseCommit": "bee791d82b226a1d12f58abb951dae54697cb674",
       "pathCommits": {},
       "deleted": []
     },
     "roditelji": {
-      "baseCommit": "32bbf5ac8a079983b3c3141cb1c24f89d9183cb8",
+      "baseCommit": "a69e6c6d8d2d58d8d056117d53271e0b17ed4d31",
       "pathCommits": {},
       "deleted": []
     },
     "sadrzaj": {
-      "baseCommit": "1424bd2aa15ac0fc05d5e967bb5f93be7c4b5470",
+      "baseCommit": "5a1129b1440601b2cd7940dfab90c03530007595",
       "pathCommits": {},
       "deleted": []
     },
@@ -175,7 +175,7 @@
       "deleted": []
     },
     "skripte": {
-      "baseCommit": "b2dba44d6ceea5ddaa3620a75a1e8e242ba5970d",
+      "baseCommit": "df140dcf192a45b4aa3694b294cc4721e73e07d8",
       "pathCommits": {},
       "deleted": []
     },
