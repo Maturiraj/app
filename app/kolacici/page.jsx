@@ -1,6 +1,6 @@
 import LegalPage, { Prazno } from '@/components/layout/LegalPage'
 
-export const metadata = { title: 'Kolačići', alternates: { canonical: '/kolacici' } }
+export const metadata = { title: 'Kolačići', robots: { index: false, follow: false } }
 
 export default function Kolacici() {
   return (

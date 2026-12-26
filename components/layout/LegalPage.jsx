@@ -4,7 +4,6 @@ export const PRAVNE_STRANICE = [
   { href: '/uvjeti', label: 'Uvjeti korištenja' },
   { href: '/privatnost', label: 'Privatnost' },
   { href: '/kolacici', label: 'Kolačići' },
-  { href: '/impressum', label: 'Impressum' },
 ]
 
 /** Prazno mjesto koje izdavač mora popuniti prije objave. */
@@ -18,7 +17,7 @@ export default function LegalPage({ title, sections }) {
       <style>{`.legal-page a{color:var(--blue);text-decoration:underline}.legal-page ul{padding-left:20px}`}</style>
       <h1 style={{ fontSize: 28, lineHeight: 1.2, marginBottom: 16 }}>{title}</h1>
       <p role="note" style={{ border: '1px solid rgba(233,180,70,.45)', borderRadius: 12, padding: '12px 14px', fontSize: 14, marginBottom: 28 }}>
-        <strong>Nacrt.</strong> Ovaj tekst čeka pregled pravnika i još nije konačan.
+        <strong>Nacrt.</strong> Ovaj tekst čeka podatke izdavača i pregled pravnika, pa još nije konačan.
       </p>
       {sections.map(([naslov, sadrzaj]) => (
         <section key={naslov} style={{ marginBottom: 24 }}>
