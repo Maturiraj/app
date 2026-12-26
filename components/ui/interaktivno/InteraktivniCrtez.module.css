@@ -12,19 +12,22 @@
 .svg { display: block; width: 100%; height: auto; margin: 0 auto; }
 
 .pogodak { fill: none !important; stroke: transparent !important; stroke-width: 22px !important; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+/* Ne hvata ništa dok se ne traži dio pod prstom (data-trazi). */
+.unutra { fill: none !important; stroke: none !important; pointer-events: none; }
+.okvir[data-trazi] .unutra { pointer-events: fill; }
 .okvir :global([data-dio]) { cursor: pointer; outline: none; }
 /* Fokus prati sam dio: puni obris iza crte, umjesto pravokutnika oko cijelog dijela. */
 .okvir :global([data-dio]:focus-visible) .pogodak { stroke: var(--crtez-odabir) !important; stroke-width: 10px !important; stroke-linecap: round; stroke-linejoin: round; }
 .okvir :global([data-dio][data-odabran]:focus-visible) .pogodak { stroke-opacity: .45; }
 .okvir :global([data-dio][data-vrsta='mreža']:focus-visible) .pogodak { stroke-width: 4px !important; stroke-opacity: .45; }
 .okvir :global([data-dio]:focus-visible) text { text-decoration: underline; font-weight: 700; }
-.okvir :global([data-odabran]) :is(path, line, polyline, polygon, rect, circle, ellipse):not(.pogodak) {
+.okvir :global([data-odabran]) :is(path, line, polyline, polygon, rect, circle, ellipse):not(.pogodak, .unutra) {
   stroke: var(--crtez-odabir) !important; stroke-width: 4px; vector-effect: non-scaling-stroke;
 }
-.okvir :global([data-odabran][data-vrsta='točka']) :is(circle, ellipse, path, rect, polygon):not(.pogodak),
+.okvir :global([data-odabran][data-vrsta='točka']) :is(circle, ellipse, path, rect, polygon):not(.pogodak, .unutra),
 .okvir :global([data-odabran]) text { fill: var(--crtez-odabir) !important; }
-.okvir :global([data-odabran][data-vrsta='mreža']) :is(path, line, polyline):not(.pogodak) { stroke-width: 1.5px; }
-.okvir :global([data-odabran][data-vrsta='ploha']) :is(path, polygon, rect, circle, ellipse):not(.pogodak) {
+.okvir :global([data-odabran][data-vrsta='mreža']) :is(path, line, polyline):not(.pogodak, .unutra) { stroke-width: 1.5px; }
+.okvir :global([data-odabran][data-vrsta='ploha']) :is(path, polygon, rect, circle, ellipse):not(.pogodak, .unutra) {
   fill: var(--crtez-odabir) !important; fill-opacity: .35;
 }
 
