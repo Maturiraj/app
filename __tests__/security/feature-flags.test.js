@@ -5,6 +5,7 @@ import {
   areFeaturesEnabled,
   isAgentApiEnabled,
   isAiEndpointsEnabled,
+  isGameModeEnabled,
   isBillingCheckoutEnabled,
   isFeatureEnabled,
   isParentLinkingV2Enabled,
@@ -214,5 +215,37 @@ describe('feature flags', () => {
       if (previous === undefined) delete process.env.AI_ENDPOINTS_ENABLED
       else process.env.AI_ENDPOINTS_ENABLED = previous
     }
+  })
+})
+
+// U pregledniku postoje samo vrijednosti koje Next ugradi na mjesto doslovnog
+// process.env.X, pa poziv bez argumenta ne smije ići kroz dinamički env[flag].
+describe.each([
+  [isAiEndpointsEnabled, 'AI_ENDPOINTS_ENABLED'],
+  [isGameModeEnabled, 'GAME_MODE_ENABLED'],
+])('zastavice čitljive u klijentu: %o', (enabled, name) => {
+  it('čita doslovnu varijablu i ostaje zatvorena bez "true"', () => {
+    expect(String(enabled)).toContain(`process.env.${name}`)
+    vi.stubEnv(name, 'true')
+    expect(enabled()).toBe(true)
+    vi.stubEnv(name, '1')
+    expect(enabled()).toBe(false)
+    vi.unstubAllEnvs()
+  })
+})
+
+// Preglednik dobiva vrijednost koju next.config.mjs ugradi pri izgradnji. Izvor je ista
+// varijabla koju čita poslužitelj, pa nema druge zastavice koju treba postaviti.
+describe.each([['true', true], ['', false]])('AI zastavica "%s"', (value, expected) => {
+  it('daje istu vrijednost poslužitelju i pregledniku', async () => {
+    vi.resetModules()
+    vi.stubEnv('AI_ENDPOINTS_ENABLED', value)
+    const { default: nextConfig } = await import('@/next.config.mjs')
+    const inlined = nextConfig.env.AI_ENDPOINTS_ENABLED
+
+    expect(isAiEndpointsEnabled({ AI_ENDPOINTS_ENABLED: value })).toBe(expected) // poslužitelj
+    vi.stubEnv('AI_ENDPOINTS_ENABLED', inlined) // ono što stigne u preglednik
+    expect(isAiEndpointsEnabled()).toBe(expected)
+    vi.unstubAllEnvs()
   })
 })
