@@ -176,7 +176,7 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
       <nav ref={navRef} className={`nav ${styles.bar}`} aria-label="Glavna navigacija">
         {onHome ? (
           <button className={styles.brand} type="button" onClick={onHome}>
-            <span className="nav-logo-dot" aria-hidden="true" />maturiraj
+            <img className={styles.logo} src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="136" height="32" />
           </button>
         ) : (
           <Link
@@ -185,7 +185,7 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
             aria-current={pathname === NAV_PATHS.home ? "page" : undefined}
             onClick={() => setMenu(null)}
           >
-            <span className="nav-logo-dot" aria-hidden="true" />maturiraj<span className={styles.srOnly}> · Početna</span>
+            <img className={styles.logo} src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="136" height="32" /><span className={styles.srOnly}> · Početna</span>
           </Link>
         )}
 

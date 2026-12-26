@@ -26,6 +26,16 @@
   cursor: pointer;
 }
 
+.logo {
+  display: block;
+  width: 136px;
+  height: auto;
+}
+
+@media (max-width: 420px) {
+  .logo { width: 108px; }
+}
+
 .desktop, .mobile {
   display: flex;
   align-items: center;

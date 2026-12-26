@@ -14,8 +14,7 @@ export default function Footer({ onSkripte, onPlan, onPrijemni, onKalkulator, on
             {/* Brand */}
             <div>
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-                <div className="nav-logo-dot"/>
-                <span style={{fontFamily:"var(--fh)",fontSize:20,fontWeight:900,letterSpacing:"-.02em"}}>Maturiraj.hr</span>
+                <img src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="160" height="38" style={{height:"auto"}} />
               </div>
               <p style={{color:"var(--muted)",fontSize:13,lineHeight:1.8,maxWidth:220,marginBottom:20}}>
                 AI-powered priprema za državnu maturu i prijemne ispite. Hrvatska i BiH.
