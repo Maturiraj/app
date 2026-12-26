@@ -8,6 +8,21 @@ export function broj(v) {
   return String(zaokruzen === 0 ? 0 : zaokruzen).replace('.', ',').replace('-', MINUS)
 }
 
+const tocnoDecimalno = (v) => Math.abs(v - Math.round(v * 1000) / 1000) < 1e-9
+// π/3, 2π, −3π/4; null ako broj nije takav višekratnik.
+function piZapis(v) {
+  for (const n of [1, 2, 3, 4, 6, 12]) {
+    const m = Math.round((v * n) / Math.PI)
+    if (m && Math.abs(m) <= 48 && Math.abs(v - (m * Math.PI) / n) < 1e-9) {
+      return `${m < 0 ? MINUS : ''}${Math.abs(m) === 1 ? '' : Math.abs(m)}π${n > 1 ? `/${n}` : ''}`
+    }
+  }
+  return null
+}
+// Uz „=” smije stajati samo točan zapis; inače piše „≈”.
+export const tocan = (v) => tocnoDecimalno(v) || piZapis(v) !== null
+export const vrijednostZapis = (v) => (tocnoDecimalno(v) ? broj(v) : piZapis(v) ?? broj(v))
+
 // Zapis je niz dijelova: tekst, { eks }, { ind } ili { br, naz } (razlomak).
 export const rijeci = (dijelovi) => dijelovi.map((d) => {
   if (typeof d === 'string') return d
@@ -22,7 +37,9 @@ function zbroj(clanovi) {
   for (const [k, ...simbol] of clanovi) {
     if (Math.abs(k) < 1e-9) continue
     const prvi = simbol.find((d) => d !== '') ?? ''
-    const iznos = prvi && Math.abs(Math.abs(k) - 1) < 1e-9 ? '' : broj(Math.abs(k))
+    let iznos = prvi && Math.abs(Math.abs(k) - 1) < 1e-9 ? '' : vrijednostZapis(Math.abs(k))
+    // (π/3)x, da se ne čita kao π kroz 3x.
+    if (prvi && iznos.includes('/')) iznos = `(${iznos})`
     const znak = k < 0 ? (izlaz.length ? ` ${MINUS} ` : MINUS) : izlaz.length ? ' + ' : ''
     // Točka pred brojem, zagradom i imenom funkcije: 2·3^x, −0,5·sin(x), ali 2x.
     const tocka = iznos && typeof prvi === 'string' && /^([0-9(]|sin|cos|tg|log)/.test(prvi) ? '·' : ''
@@ -38,9 +55,11 @@ function zbroj(clanovi) {
 }
 // Cijeli zbroj kao jedan tekst, za izraze bez eksponenata i razlomaka.
 const tekst = (clanovi) => zbroj(clanovi).join('')
-const unutar = (p) => (Math.abs(p) < 1e-9 ? 'x' : `(x ${p > 0 ? MINUS : '+'} ${broj(Math.abs(p))})`)
+const unutar = (p) => (Math.abs(p) < 1e-9 ? 'x' : `(x ${p > 0 ? MINUS : '+'} ${vrijednostZapis(Math.abs(p))})`)
 const bezZagrada = (p) => unutar(p).replace(/^\(|\)$/g, '')
 const kut = (b, c) => tekst([[b, 'x'], [c, '']])
+
+export const NAJVISE_ASIMPTOTA = 200
 
 const trig = (fn, ime) => ({
   parametri: { a: 1, b: 1, c: 0, d: 0 },
@@ -65,27 +84,29 @@ export const FUNKCIJE = {
     parametri: { a: 2, k: 1, c: 1, d: 0 },
     valjano: ({ a }) => a > 0,
     f: (x, { a, k, c, d }) => c * a ** (k * x) + d,
-    zapis: ({ a, k, c, d }) => zbroj([[c, broj(a), { eks: tekst([[k, 'x']]) }], [d, '']]),
-    vodoravne: ({ d }) => [d],
+    zapis: ({ a, k, c, d }) => zbroj([[c, vrijednostZapis(a), { eks: tekst([[k, 'x']]) }], [d, '']]),
+    // Konstantna funkcija (a = 1, k = 0 ili c = 0) nema asimptotu.
+    vodoravne: ({ a, k, c, d }) => (Math.abs(a - 1) > 1e-9 && k && c ? [d] : []),
   },
   // c · log_a(x − p) + q
   logaritamska: {
     parametri: { a: 2, c: 1, p: 0, q: 0 },
     valjano: ({ a }) => a > 0 && Math.abs(a - 1) > 1e-9,
     f: (x, { a, c, p, q }) => (x > p ? (c * Math.log(x - p)) / Math.log(a) + q : NaN),
-    zapis: ({ a, c, p, q }) => zbroj([[c, 'log', { ind: broj(a) }, ` ${unutar(p)}`], [q, '']]),
+    zapis: ({ a, c, p, q }) => zbroj([[c, 'log', { ind: vrijednostZapis(a) }, ` ${unutar(p)}`], [q, '']]),
     pocetak: ({ p }) => p,
-    prekidi: ({ p }) => [p],
+    prekidi: ({ c, p }) => (c ? [p] : []),
   },
   sinus: trig(Math.sin, 'sin'),
   kosinus: trig(Math.cos, 'cos'),
   tangens: {
     ...trig(Math.tan, 'tg'),
-    prekidi: ({ b, c }, od, doo) => {
-      if (Math.abs(b) < 1e-9) return []
+    prekidi: ({ a, b, c }, od, doo) => {
+      if (!a || Math.abs(b) < 1e-9) return []
       const [u, v] = [b * od + c, b * doo + c].sort((m, n) => m - n)
       const izlaz = []
-      for (let n = Math.ceil((u - Math.PI / 2) / Math.PI); Math.PI / 2 + n * Math.PI <= v && izlaz.length < 200; n++) {
+      if (v - u > (NAJVISE_ASIMPTOTA + 1) * Math.PI) throw new RangeError('previše asimptota u prozoru')
+      for (let n = Math.ceil((u - Math.PI / 2) / Math.PI); Math.PI / 2 + n * Math.PI <= v; n++) {
         izlaz.push((Math.PI / 2 + n * Math.PI - c) / b)
       }
       return izlaz.sort((m, n) => m - n)
@@ -102,7 +123,7 @@ export const FUNKCIJE = {
   reciprocna: {
     parametri: { a: 1, p: 0, q: 0 },
     f: (x, { a, p, q }) => (x === p ? NaN : a / (x - p) + q),
-    zapis: ({ a, p, q }) => zbroj([[Math.sign(a), { br: broj(Math.abs(a)), naz: bezZagrada(p) }], [q, '']]),
+    zapis: ({ a, p, q }) => zbroj([[Math.sign(a), { br: vrijednostZapis(Math.abs(a)), naz: bezZagrada(p) }], [q, '']]),
     prekidi: ({ a, p }) => (a ? [p] : []),
     vodoravne: ({ a, q }) => (a ? [q] : []),
   },

@@ -3,6 +3,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import GrafSKlizacima from '@/components/ui/interaktivno/GrafSKlizacima'
 
 afterEach(cleanup)
@@ -58,5 +59,43 @@ describe('GrafSKlizacima', () => {
   ])('odbija neispravne podatke %#', (funkcije) => {
     render(<GrafSKlizacima funkcije={funkcije} />)
     expect(screen.getByRole('alert')).toBeTruthy()
+  })
+})
+
+describe('nalazi pregleda', () => {
+  const b = (o) => [{ vrsta: 'linearna', parametri: { b: o } }]
+
+  it('odbija početnu vrijednost koja nije na koraku klizača', () => {
+    render(<GrafSKlizacima funkcije={b({ vrijednost: 1, min: 0.3, max: 3, korak: 0.5 })} nacin="skripta" />)
+    expect(screen.getByRole('alert').textContent).toContain('koraku')
+  })
+
+  it.each([
+    [{ b: 200 }],
+    [{ b: { vrijednost: 1, min: 1, max: 200, korak: 1 } }],
+  ])('odbija raspon s previše asimptota: %o', (parametri) => {
+    render(<GrafSKlizacima funkcije={[{ vrsta: 'tangens', parametri }]} nacin="skripta" />)
+    expect(screen.getByRole('alert').textContent).toContain('asimptota')
+  })
+
+  it('piše π/3 ili ≈, ne zaokruženo uz „=”', () => {
+    const c = { vrijednost: Math.PI / 3, min: 0, max: Math.PI, korak: Math.PI / 6 }
+    const { unmount } = render(<GrafSKlizacima funkcije={[{ vrsta: 'sinus', parametri: { c } }]} nacin="skripta" />)
+    expect(document.querySelector('[data-formula]').textContent).toBe('f(x) = sin(x + π/3)')
+    expect(screen.getByText('c = π/3')).toBeTruthy()
+    unmount()
+    render(<GrafSKlizacima funkcije={[{ vrsta: 'eksponencijalna', parametri: { a: Math.E } }]} nacin="skripta" />)
+    expect(document.querySelector('[data-formula]').textContent).toContain('f(x) ≈')
+  })
+
+  it('nedefinirana baza u ispitu daje neutralnu poruku', () => {
+    render(<GrafSKlizacima funkcije={[{ vrsta: 'logaritamska', parametri: { a: 1 } }]} />)
+    expect(screen.getByRole('status').textContent).toBe('Graf se za ove vrijednosti ne može nacrtati.')
+  })
+
+  it('iscrtava se na poslužitelju', () => {
+    const html = renderToString(<GrafSKlizacima funkcije={b({ vrijednost: 1, min: 0, max: 3, korak: 1 })} nacin="skripta" />)
+    expect(html).toContain('<svg')
+    expect(renderToString(<GrafSKlizacima funkcije={b(1)} />)).not.toContain('type="range"')
   })
 })

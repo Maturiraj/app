@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 import InteraktivniCrtez from './InteraktivniCrtez'
-import { FUNKCIJE, broj, imaVrstu, rijeci } from './funkcije'
+import { FUNKCIJE, NAJVISE_ASIMPTOTA, imaVrstu, rijeci, tocan, vrijednostZapis } from './funkcije'
 import { grafSvg } from './graf-svg'
 import stil from './GrafSKlizacima.module.css'
 
@@ -10,35 +10,46 @@ const IMENA = ['f', 'g', 'h', 'i']
 const jeBroj = Number.isFinite
 const jeRaspon = (r) => Array.isArray(r) && r.length === 2 && r.every(jeBroj) && r[0] < r[1] && r[1] - r[0] < 1e6
 
+const NEMOGUC = { greska: 'Graf se ne može prikazati.' }
+
 // Parametar je broj ili { vrijednost, min, max, korak }. Sve drugo se odbija.
-function pripremi(funkcije) {
-  if (!Array.isArray(funkcije) || !funkcije.length || funkcije.length > IMENA.length) return null
+function pripremi(funkcije, x) {
+  if (!Array.isArray(funkcije) || !funkcije.length || funkcije.length > IMENA.length) return NEMOGUC
   const izlaz = []
   for (const [i, opis] of funkcije.entries()) {
-    if (!imaVrstu(opis?.vrsta)) return null
+    if (!imaVrstu(opis?.vrsta)) return NEMOGUC
     const def = FUNKCIJE[opis.vrsta]
     const parametri = {}
     const klizaci = []
     for (const [kljuc, zadano] of Object.entries(def.parametri)) {
       const p = opis.parametri?.[kljuc] ?? zadano
       if (jeBroj(p)) { parametri[kljuc] = p; continue }
-      if (![p?.vrijednost, p?.min, p?.max, p?.korak].every(jeBroj) || !(p.min < p.max) || !(p.korak > 0) || p.vrijednost < p.min || p.vrijednost > p.max) return null
+      if (![p?.vrijednost, p?.min, p?.max, p?.korak].every(jeBroj) || !(p.min < p.max) || !(p.korak > 0) || p.vrijednost < p.min || p.vrijednost > p.max) return NEMOGUC
+      // Klizač zaokružuje na min + n·korak; drugu početnu vrijednost bi prikazao krivo.
+      const koraci = (p.vrijednost - p.min) / p.korak
+      if (Math.abs(koraci - Math.round(koraci)) > 1e-6) return { greska: 'Graf se ne može prikazati: početna vrijednost nije na koraku klizača.' }
       parametri[kljuc] = p.vrijednost
       klizaci.push({ kljuc, min: p.min, max: p.max, korak: p.korak })
     }
-    if (Object.keys(opis.parametri ?? {}).some((k) => !Object.hasOwn(def.parametri, k))) return null
+    if (Object.keys(opis.parametri ?? {}).some((k) => !Object.hasOwn(def.parametri, k))) return NEMOGUC
+    // Broj asimptota tangensa, uz najveći |b| koji klizač dopušta.
+    const k = klizaci.find((c) => c.kljuc === 'b')
+    const b = k ? Math.max(Math.abs(k.min), Math.abs(k.max)) : Math.abs(parametri.b)
+    if (opis.vrsta === 'tangens' && (b * (x[1] - x[0])) / Math.PI > NAJVISE_ASIMPTOTA) {
+      return { greska: 'Graf se ne može prikazati: previše asimptota u prozoru. Suzi raspon x ili smanji b.' }
+    }
     const ime = IMENA[i]
     izlaz.push({ vrsta: opis.vrsta, ime, naziv: String(opis.naziv ?? `Graf funkcije ${ime}`), parametri, klizaci })
   }
-  return izlaz
+  return { popis: izlaz }
 }
 
-function Formula({ ime, dijelovi }) {
+function Formula({ ime, dijelovi, znak }) {
   return (
     <p className={stil.formula}>
-      <span className={stil.skriveno}>{`${ime}(x) = ${rijeci(dijelovi)}`}</span>
+      <span className={stil.skriveno}>{`${ime}(x) ${znak === '≈' ? 'približno' : '='} ${rijeci(dijelovi)}`}</span>
       <span aria-hidden="true" data-formula>
-        {`${ime}(x) = `}
+        {`${ime}(x) ${znak} `}
         {dijelovi.map((d, i) => {
           if (typeof d === 'string') return d
           if (d.eks) return <sup key={i}>{d.eks}</sup>
@@ -67,7 +78,7 @@ export default function GrafSKlizacima({ funkcije, x = [-6, 6], y = [-5, 5], piO
   const [prije, setPrije] = useState(funkcije)
   // Vrijednost na početku dodira, da je vratimo ako se pokret pokaže listanjem.
   const dodir = useRef(null)
-  const pripremljene = useMemo(() => pripremi(funkcije), [funkcije])
+  const pripremljene = useMemo(() => (jeRaspon(x) ? pripremi(funkcije, x) : NEMOGUC), [funkcije, x])
   const otisak = JSON.stringify([funkcije, x, y])
 
   // Novi zadatak počinje od svojih vrijednosti (isti podaci u novom objektu ne brišu pomake).
@@ -76,11 +87,12 @@ export default function GrafSKlizacima({ funkcije, x = [-6, 6], y = [-5, 5], piO
     if (JSON.stringify(prije) !== JSON.stringify(funkcije)) setPomaci({})
   }
 
-  if (!pripremljene || !jeRaspon(x) || !jeRaspon(y)) return <p className={stil.napomena} role="alert">Graf se ne može prikazati.</p>
+  const greska = pripremljene.greska ?? (jeRaspon(y) ? null : NEMOGUC.greska)
+  if (greska) return <p className={stil.napomena} role="alert">{greska}</p>
 
   const skripta = nacin === 'skripta'
   const klizaci = skripta || klizaciUIspitu === true
-  const trenutne = pripremljene.map((f, i) => ({
+  const trenutne = pripremljene.popis.map((f, i) => ({
     ...f,
     parametri: Object.fromEntries(Object.entries(f.parametri).map(([k, v]) => [k, klizaci ? pomaci[`${i}.${k}`] ?? v : v])),
   }))
@@ -92,17 +104,20 @@ export default function GrafSKlizacima({ funkcije, x = [-6, 6], y = [-5, 5], piO
       {skripta && trenutne.map((f) => (
         FUNKCIJE[f.vrsta].valjano?.(f.parametri) === false
           ? <p key={f.ime} className={stil.formula}>{`${f.ime} za ove vrijednosti nije definirana.`}</p>
-          : <Formula key={f.ime} ime={f.ime} dijelovi={FUNKCIJE[f.vrsta].zapis(f.parametri)} />
+          : <Formula key={f.ime} ime={f.ime} dijelovi={FUNKCIJE[f.vrsta].zapis(f.parametri)} znak={Object.values(f.parametri).every(tocan) ? '=' : '≈'} />
       ))}
+      {!skripta && trenutne.some((f) => FUNKCIJE[f.vrsta].valjano?.(f.parametri) === false) && (
+        <p className={stil.napomena} role="status">Graf se za ove vrijednosti ne može nacrtati.</p>
+      )}
       {klizaci && trenutne.flatMap((f, i) => f.klizaci.map((k) => {
         const id = `${i}.${k.kljuc}`
         const vrijednost = f.parametri[k.kljuc]
         const naziv = `${k.kljuc}${trenutne.length > 1 ? ` (${f.ime})` : ''}`
         return (
           <label key={id} className={stil.klizac}>
-            <span>{naziv} = {broj(vrijednost)}</span>
+            <span>{naziv} {tocan(vrijednost) ? '=' : '≈'} {vrijednostZapis(vrijednost)}</span>
             <input
-              type="range" min={k.min} max={k.max} step={k.korak} value={vrijednost} aria-valuetext={broj(vrijednost)} aria-label={naziv}
+              type="range" min={k.min} max={k.max} step={k.korak} value={vrijednost} aria-valuetext={vrijednostZapis(vrijednost)} aria-label={naziv}
               onChange={(e) => setPomaci((p) => ({ ...p, [id]: Number(e.target.value) }))}
               onPointerDown={(e) => { dodir.current = e.pointerType === 'mouse' ? null : { id, vrijednost } }}
               onPointerUp={() => { dodir.current = null }}

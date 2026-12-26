@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FUNKCIJE, broj, grane, rijeci } from '@/components/ui/interaktivno/funkcije'
+import { FUNKCIJE, broj, grane, rijeci, tocan, vrijednostZapis } from '@/components/ui/interaktivno/funkcije'
 import { grafSvg, korakOsi } from '@/components/ui/interaktivno/graf-svg'
 import { procitajSvg } from '@/components/ui/interaktivno/sigurni-svg'
 
@@ -88,5 +88,46 @@ describe('funkcije', () => {
     const svg = grafSvg({ funkcije: [{ vrsta: 'linearna', ime: 'f', naziv: 'f', parametri: p('linearna') }], x: X, y: Y })
     expect(svg.indexOf('stroke="var(--bg)"')).toBeGreaterThan(svg.indexOf('id="f-0"'))
     expect(() => procitajSvg(svg)).not.toThrow()
+  })
+})
+
+describe('nalazi pregleda grafa', () => {
+  const asimptote = (vrsta, par) => [
+    ...(FUNKCIJE[vrsta].prekidi?.(p(vrsta, par), -6, 6) ?? []),
+    ...(FUNKCIJE[vrsta].vodoravne?.(p(vrsta, par)) ?? []),
+  ]
+
+  it.each([
+    ['eksponencijalna', { a: 1 }], ['eksponencijalna', { k: 0 }], ['eksponencijalna', { c: 0 }],
+    ['tangens', { a: 0 }], ['logaritamska', { c: 0 }],
+  ])('konstantna funkcija nema asimptote: %s %o', (vrsta, par) => {
+    expect(asimptote(vrsta, par)).toEqual([])
+  })
+
+  it('konstantni logaritam i dalje poštuje domenu', () => {
+    const g = grane('logaritamska', p('logaritamska', { c: 0, p: 1, q: 2 }), X, Y)
+    expect(g).toHaveLength(1)
+    expect(g[0][0][0]).toBeGreaterThanOrEqual(1)
+    expect(g[0].every(([, y]) => y === 2)).toBe(true)
+  })
+
+  it('zaokruženu vrijednost ne piše kao točnu', () => {
+    expect(vrijednostZapis(Math.PI / 3)).toBe('π/3')
+    expect(vrijednostZapis(-3 * Math.PI / 4)).toBe('−3π/4')
+    expect(tocan(Math.PI / 3)).toBe(true)
+    expect(tocan(1.047)).toBe(true)
+    expect(tocan(Math.E)).toBe(false)
+    expect(rijeci(FUNKCIJE.sinus.zapis(p('sinus', { b: Math.PI / 3, c: Math.PI / 3 })))).toBe('sin((π/3)x + π/3)')
+  })
+
+  it('previše asimptota odbija umjesto da spoji grane', () => {
+    expect(() => grane('tangens', p('tangens', { b: 200 }), X, Y)).toThrow(RangeError)
+  })
+
+  it.each([[[0, 10], [0, 1000]], [[0, 10], [-25000, 0]], [[-1, 9], [0, 1000]]])('oznake osi y stanu u crtež (x %o, y %o)', (x, y) => {
+    const svg = grafSvg({ funkcije: [{ vrsta: 'linearna', ime: 'f', naziv: 'f', parametri: p('linearna') }], x, y })
+    const oznake = [...svg.matchAll(/<text [^>]*x="([\d.-]+)"[^>]*text-anchor="end"[^>]*>([^<]+)</g)]
+    expect(oznake.length).toBeGreaterThan(0)
+    for (const [, desno, t] of oznake) expect(Number(desno) - t.replace(/&#\d+;/g, '-').length * 7).toBeGreaterThanOrEqual(0)
   })
 })

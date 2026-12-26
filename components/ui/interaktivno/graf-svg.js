@@ -28,7 +28,12 @@ function oznakaPi(n) {
 }
 
 export function grafSvg({ funkcije, x, y, piOs = false, asimptote = false }) {
-  const X = (v) => RUB + ((v - x[0]) / (x[1] - x[0])) * (SIRINA - 2 * RUB)
+  const ys = podjele(y[0], y[1], korakOsi(y[1] - y[0]))
+  // Kad os y stoji blizu lijevog ruba, rub se širi prema najduljoj oznaci.
+  const sirinaOznake = Math.max(0, ...ys.filter(({ n }) => n).map(({ v }) => broj(v).length)) * 7.5 + 9
+  const udio = (Math.min(x[1], Math.max(x[0], 0)) - x[0]) / (x[1] - x[0])
+  const L = udio < 1 ? Math.min(120, Math.max(RUB, Math.ceil((sirinaOznake - udio * (SIRINA - RUB)) / (1 - udio)))) : RUB
+  const X = (v) => L + ((v - x[0]) / (x[1] - x[0])) * (SIRINA - L - RUB)
   const Y = (v) => VISINA - RUB - ((v - y[0]) / (y[1] - y[0])) * (VISINA - 2 * RUB)
   const f2 = (v) => Math.round(v * 100) / 100
   const put = (d, boja, debljina, crtkano = '') =>
@@ -40,15 +45,14 @@ export function grafSvg({ funkcije, x, y, piOs = false, asimptote = false }) {
   const dio = (id, vrsta, naziv, sadrzaj) => `<g id="${id}" data-vrsta="${vrsta}" data-naziv="${siguran(naziv)}">${sadrzaj}</g>`
 
   const xs = podjele(x[0], x[1], piOs ? (Math.PI / 2) * Math.max(1, Math.ceil((x[1] - x[0]) / (6 * Math.PI))) : korakOsi(x[1] - x[0]))
-  const ys = podjele(y[0], y[1], korakOsi(y[1] - y[0]))
   // Os stoji na nuli, a ako nula nije u prozoru, uz rub.
   const x0 = X(Math.min(x[1], Math.max(x[0], 0)))
   const y0 = Y(Math.min(y[1], Math.max(y[0], 0)))
 
-  const mreza = xs.map(({ v }) => `M${f2(X(v))} ${RUB}V${VISINA - RUB}`).join('') + ys.map(({ v }) => `M${RUB} ${f2(Y(v))}H${SIRINA - RUB}`).join('')
+  const mreza = xs.map(({ v }) => `M${f2(X(v))} ${RUB}V${VISINA - RUB}`).join('') + ys.map(({ v }) => `M${L} ${f2(Y(v))}H${SIRINA - RUB}`).join('')
   let svg = `<svg viewBox="0 0 ${SIRINA} ${VISINA}">`
   svg += dio('mreza', 'mreža', 'Mreža', put(mreza, 'bdr-hi', 1))
-  svg += dio('os-x', 'os', 'Os x', put(`M${RUB - 6} ${f2(y0)}H${SIRINA - 6}M${SIRINA - 13} ${f2(y0 - 4)}L${SIRINA - 6} ${f2(y0)}L${SIRINA - 13} ${f2(y0 + 4)}`, 'text', 1.6))
+  svg += dio('os-x', 'os', 'Os x', put(`M${L - 6} ${f2(y0)}H${SIRINA - 6}M${SIRINA - 13} ${f2(y0 - 4)}L${SIRINA - 6} ${f2(y0)}L${SIRINA - 13} ${f2(y0 + 4)}`, 'text', 1.6))
   svg += dio('os-y', 'os', 'Os y', put(`M${f2(x0)} ${VISINA - RUB + 6}V6M${f2(x0 - 4)} 13L${f2(x0)} 6L${f2(x0 + 4)} 13`, 'text', 1.6))
   svg += slovo('x', SIRINA - 8, y0 - 8) + slovo('y', x0 + 10, 14)
 
@@ -57,7 +61,7 @@ export function grafSvg({ funkcije, x, y, piOs = false, asimptote = false }) {
     const def = FUNKCIJE[vrsta]
     if (asimptote && (!def.valjano || def.valjano(parametri))) {
       const d = (def.prekidi?.(parametri, x[0], x[1]) ?? []).filter((v) => v >= x[0] && v <= x[1]).map((v) => `M${f2(X(v))} ${RUB}V${VISINA - RUB}`).join('') +
-        (def.vodoravne?.(parametri) ?? []).filter((v) => v >= y[0] && v <= y[1]).map((v) => `M${RUB} ${f2(Y(v))}H${SIRINA - RUB}`).join('')
+        (def.vodoravne?.(parametri) ?? []).filter((v) => v >= y[0] && v <= y[1]).map((v) => `M${L} ${f2(Y(v))}H${SIRINA - RUB}`).join('')
       if (d) svg += dio(`asimptote-${i}`, 'linija', `Asimptote grafa ${ime}`, put(d, 'muted', 1.4, '6 5'))
     }
     const dijelovi = grane(vrsta, parametri, x, y)
