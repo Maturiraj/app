@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { setAdapter } from "@/lib/engleski-simulator/analytics";
 import { createClient } from "@/lib/supabase/client";
+import { reportClientError } from "@/lib/analytics/errorReport";
 
 // Keep these route categories and event kinds in sync with record_operational_event.
 const operationalRoutes = new Set([
@@ -113,10 +114,12 @@ export default function AnalyticsInitializer() {
         captureOperationalError("media_error");
       } else if (target === window && event instanceof ErrorEvent) {
         captureOperationalError("client_error");
+        reportClientError(event.error ?? event.message);
       }
     }
-    function onUnhandledRejection() {
+    function onUnhandledRejection(event) {
       captureOperationalError("client_error");
+      reportClientError(event.reason);
     }
 
     if (document.readyState === "complete") afterLoad();

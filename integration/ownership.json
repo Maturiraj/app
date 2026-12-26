@@ -184,6 +184,7 @@
       "identityPaths": [
         ".gitignore",
         ".npmrc",
+        "__tests__/app/dojava-kvarova.test.jsx",
         "__tests__/app/seo.test.js",
         "__tests__/security/feature-flags.test.js",
         "__tests__/security/p0-baseline.test.js",
@@ -217,6 +218,7 @@
         "components/ui/SkeletonNav.js",
         "dev-optimized.ps1",
         "eslint.config.mjs",
+        "instrumentation.js",
         "jsconfig.json",
         "lib/ab/useABVariant.ts",
         "lib/ab/useFeatureAB.ts",
