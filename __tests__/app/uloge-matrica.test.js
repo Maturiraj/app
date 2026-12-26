@@ -128,7 +128,7 @@ describe('administratorske stranice', () => {
     mocks.serverClient.mockResolvedValue(client(ACTORS[actor]))
     const open = AdminLayout({ children: 'sadržaj' })
     if (actor === 'admin') await expect(open).resolves.toBe('sadržaj')
-    else await expect(open).rejects.toThrow(actor === 'gost' ? 'REDIRECT /login' : 'REDIRECT /')
+    else await expect(open).rejects.toThrow(actor === 'gost' ? 'REDIRECT /prijava?redirect=/admin' : 'REDIRECT /')
   })
 
   it('/admin-pragovi traži prijavu već u proxyju', async () => {
