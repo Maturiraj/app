@@ -49,11 +49,39 @@
     "supabase/migrations/20261119163143_admin_overview_metrics.sql",
     "supabase/migrations/20261119164003_admin_operations.sql",
     "supabase/migrations/20261225000000_family_accounts.sql",
-    "supabase/migrations/20261225010000_audit_hardening.sql"
+    "supabase/migrations/20261225010000_audit_hardening.sql",
+    "supabase/migrations/20260925144744_p0_profiles_data_api_grants.sql",
+    "supabase/migrations/20260925151234_p0_subscriptions_data_api_grants.sql",
+    "supabase/migrations/20261225020000_scores_delete_policy.sql",
+    "supabase/migrations/20261226000000_account_deletion.sql",
+    "supabase/migrations/20261226010000_subscription_state.sql",
+    "supabase/migrations/20261226020000_checklist_bonus_progress_log.sql",
+    "supabase/migrations/20261226030000_cron_lease.sql",
+    "supabase/migrations/20261226040000_push_deadline_log.sql",
+    "supabase/migrations/20261226045000_threshold_decimal.sql",
+    "supabase/migrations/20261226050000_prijemni_official_sources.sql",
+    "supabase/migrations/20261226060000_rank_list_notifications.sql",
+    "supabase/migrations/20261226070000_account_deletion_code.sql",
+    "supabase/migrations/20261226080000_input_limits.sql",
+    "supabase/migrations/20261226110000_free_study_choice.sql",
+    "supabase/migrations/20261226113000_question_reports_all_subjects.sql",
+    "supabase/migrations/20261226114000_error_groups.sql",
+    "supabase/migrations/20261226115000_attempt_record.sql",
+    "supabase/migrations/20261226115100_attempt_record_backfill.sql",
+    "supabase/migrations/20261226120000_ai_knowledge.sql",
+    "supabase/migrations/20261226130000_profile_targets_relation.sql",
+    "supabase/migrations/20261226140000_game_subjects.sql",
+    "supabase/migrations/20261226150000_parent_plan_summary.sql",
+    "supabase/migrations/20261226155000_ai_usage_functions.sql",
+    "supabase/migrations/20261226160000_ai_usage_expire.sql",
+    "supabase/migrations/20261226170000_threshold_import.sql",
+    "supabase/migrations/20261226180000_attempt_stats.sql",
+    "supabase/migrations/20261226190000_child_unlink.sql",
+    "supabase/migrations/20261226200000_profiles_write_access.sql"
   ],
   "modules": {
     "administracija": {
-      "baseCommit": "ca8ed77a2893750dfdb47800b2c54b7480b5833d",
+      "baseCommit": "fae63ef81cf2005d7bb9de18b7eb5c20286a9c29",
       "pathCommits": {},
       "deleted": []
     },
@@ -63,12 +91,12 @@
       "deleted": []
     },
     "ai-agenti": {
-      "baseCommit": "19b4e825811f7cab71d75161308b10e1c38cb33c",
+      "baseCommit": "11b02d317d0e2973de293f53860678c57c8eca3c",
       "pathCommits": {},
       "deleted": []
     },
     "ai-profesor": {
-      "baseCommit": "03a999d4c616d77b0a930e6bc2a40804083b06ac",
+      "baseCommit": "90c9aa6fd0f4d265cc08f6ca76a908797a696203",
       "pathCommits": {},
       "deleted": []
     },
@@ -85,12 +113,12 @@
       "deleted": []
     },
     "atlas": {
-      "baseCommit": "6e8835d2fd3c95d48abfa939a8a20657667619b1",
+      "baseCommit": "52450080702cd295f44c2c7978840904b3c0afaa",
       "pathCommits": {},
       "deleted": []
     },
     "checklist": {
-      "baseCommit": "72ba72f62e4a2823cd712d699ba259a9219c70e5",
+      "baseCommit": "f9cd3b0ad1e93d5152bfc842a1b5e288ff331ab5",
       "pathCommits": {},
       "deleted": []
     },
@@ -100,7 +128,7 @@
       "deleted": []
     },
     "formule": {
-      "baseCommit": "1443104f332be69a698dc69cf5bcd02e02134f9f",
+      "baseCommit": "0d61134162eecddc95fa6a2e09d941a025f5020b",
       "pathCommits": {},
       "deleted": []
     },
@@ -110,12 +138,12 @@
       "deleted": []
     },
     "ispiti": {
-      "baseCommit": "6d9760f4c2a35b60ac2a73a05e095b46b0116a89",
+      "baseCommit": "97fe917c0cd11adab15ba4af08539e5992e9df9a",
       "pathCommits": {},
       "deleted": []
     },
     "kalkulator": {
-      "baseCommit": "c84b57f937b4e7f0e333b2ffb603ced243a0d4b8",
+      "baseCommit": "ae871661942a089573e3a1facfcbaeb0e7d4f9fc",
       "pathCommits": {},
       "deleted": []
     },
@@ -125,17 +153,17 @@
       "deleted": []
     },
     "medicinar": {
-      "baseCommit": "328b87ce93a6bd1c4c606965eb8b765be463295d",
+      "baseCommit": "26557187fae11e0c2c7ebcb1440818338280e6b2",
       "pathCommits": {},
       "deleted": []
     },
     "naslovnica": {
-      "baseCommit": "7c426d9fa0ce030e922e0b130e8bd0aa8185600d",
+      "baseCommit": "1d5a93979cb5db4b8637ca4b574bae193c60c846",
       "pathCommits": {},
       "deleted": []
     },
     "plan-ucenja": {
-      "baseCommit": "e882296f30c924a37282f5089c06c613ebd3d466",
+      "baseCommit": "e936924d8e2ca1886cabe65e6964249f2feb6dda",
       "pathCommits": {},
       "deleted": []
     },
@@ -145,37 +173,37 @@
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "b656f150a111794e4ce22be611b8990d938fde11",
+      "baseCommit": "6656ad1d498e3e86659216c06429b9533df39f60",
       "pathCommits": {},
       "deleted": []
     },
     "prijemni": {
-      "baseCommit": "be902ac9f594cddebd6bc23e4b59ea14770a7675",
+      "baseCommit": "e66639bbbb054ee65ed5a86b35dd72e9020e6ca1",
       "pathCommits": {},
       "deleted": []
     },
     "racuni": {
-      "baseCommit": "50515bfe6564b5530841d377600b0cc987ccca84",
+      "baseCommit": "bee791d82b226a1d12f58abb951dae54697cb674",
       "pathCommits": {},
       "deleted": []
     },
     "roditelji": {
-      "baseCommit": "32bbf5ac8a079983b3c3141cb1c24f89d9183cb8",
+      "baseCommit": "a69e6c6d8d2d58d8d056117d53271e0b17ed4d31",
       "pathCommits": {},
       "deleted": []
     },
     "sadrzaj": {
-      "baseCommit": "1424bd2aa15ac0fc05d5e967bb5f93be7c4b5470",
+      "baseCommit": "5a1129b1440601b2cd7940dfab90c03530007595",
       "pathCommits": {},
       "deleted": []
     },
     "server": {
-      "baseCommit": "23f0c3b022d2c6d8e8df26ce55a298f6a2c28704",
+      "baseCommit": "21e090906e3aa09d5d5f5d06072c86601c535e6b",
       "pathCommits": {},
       "deleted": []
     },
     "skripte": {
-      "baseCommit": "b2dba44d6ceea5ddaa3620a75a1e8e242ba5970d",
+      "baseCommit": "2365326d9a52c84010291fa58a9d11ee7ca5b55e",
       "pathCommits": {},
       "deleted": []
     },
