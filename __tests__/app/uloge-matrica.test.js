@@ -128,7 +128,7 @@ describe('administratorske stranice', () => {
   })
 
   it('/admin-pragovi traži prijavu već u proxyju', async () => {
-    expect(await visit('/admin-pragovi', 'gost')).toBe('/login')
+    expect(await visit('/admin-pragovi', 'gost')).toBe('/prijava')
   })
 })
 
