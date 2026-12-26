@@ -9,7 +9,44 @@ import { isParentLinkingV2Enabled } from '@/lib/config/featureFlags'
 import { safeRedirect } from '@/lib/auth/redirects'
 import { mergeFamilyTier } from '@/lib/family/familyTier'
 
+// Pravila se primjenjuju na sve oblike iste putanje (izvorni, dekodirani i
+// normalizirani), pa se nijedna zaštita ne oslanja na način zapisa adrese.
+// Vraća null za putanju koju nije moguće pouzdano pročitati.
+function pathVariants(pathname) {
+  let decoded = pathname
+  for (let pass = 0; pass < 5; pass += 1) {
+    let next
+    try {
+      next = decodeURIComponent(decoded)
+    } catch {
+      if (pass === 0) return null
+      break
+    }
+    if (next === decoded) break
+    if (pass === 4) return null
+    decoded = next
+  }
+  if (/[\u0000-\u001f]/.test(decoded)) return null
+
+  const segments = []
+  for (const segment of decoded.replace(/\\/g, '/').split('/')) {
+    if (segment === '..') segments.pop()
+    else if (segment && segment !== '.') segments.push(segment)
+  }
+  const trailing = decoded.endsWith('/') && segments.length ? '/' : ''
+  return [pathname, decoded, `/${segments.join('/')}${trailing}`].map((path) => path.toLowerCase())
+}
+
 export async function proxy(request) {
+  const variants = pathVariants(request.nextUrl.pathname)
+  if (!variants) return new NextResponse('Neispravna adresa.', { status: 400 })
+  const under = (prefix) => variants.some((path) => path.startsWith(prefix))
+
+  // Javne slike preskaču ostatak proxyja. Dinamičke rute koje mogu dobiti segment
+  // nalik slici nisu slike, pa za njih vrijede ista pravila kao i inače.
+  const isImage = variants.every((path) => /\.(?:svg|png|jpg|jpeg|gif|webp)$/.test(path))
+  if (isImage && !['/game/', '/roditelji/', '/obitelj/'].some(under)) return NextResponse.next()
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -41,9 +78,7 @@ export async function proxy(request) {
   // izravno dohvatljiv URL-om, a u izvoru nosi sva pitanja, kljuceve i obrazlozenja. Kao i
   // /discere, trazi barem prijavu; tier se provodi u aplikaciji (DISCERE_CONFIG).
   const authRequired = ['/plan-ucenja/dashboard', '/game', '/dashboard', '/sim/sociologija.html', '/obitelj', '/odabir-uloge', '/racun']
-  const isAuthRequired = authRequired.some(route =>
-    request.nextUrl.pathname.startsWith(route)
-  )
+  const isAuthRequired = authRequired.some(under)
 
   if (isAuthRequired && !user) {
     const url = request.nextUrl.clone()
@@ -54,9 +89,7 @@ export async function proxy(request) {
 
   // ── Discere — samo prijava; tier se provodi u aplikaciji ──────────
   const paidRequired = ['/discere']
-  const isPaidRequired = paidRequired.some(route =>
-    request.nextUrl.pathname.startsWith(route)
-  )
+  const isPaidRequired = paidRequired.some(under)
 
   // Cijeli Discere radi po free-exam modelu: pravi ispiti s timerom su besplatni za
   // prijavljene, a razrada rezultata (pregled odgovora, obrazlozenja, analiza) je
@@ -65,9 +98,7 @@ export async function proxy(request) {
   // ovdje provodio tier, free korisnik ne bi dosao ni do stranice. Uvjet ispod ostaje
   // jer suzavanje ove liste odmah vraca paid gate na te putanje.
   const freePreviewRoutes = ['/discere']
-  const isFreePreview = freePreviewRoutes.some(route =>
-    request.nextUrl.pathname.startsWith(route)
-  )
+  const isFreePreview = freePreviewRoutes.some(under)
 
   // Dev bypass — owner email zaobilazi SAMO paid gate, nikad Pro rute.
   // Pro rute moraju ostati usklađene sa serverskim guardom (requirePro → getUserTier),
@@ -110,9 +141,7 @@ export async function proxy(request) {
 
   // ── Rute samo za PRO korisnike ─────────────────────────────────
   const proRoutes = ['/plan-ucenja/pro', '/simulacije', '/ai-profesor']
-  const isProRoute = proRoutes.some(route =>
-    request.nextUrl.pathname.startsWith(route)
-  )
+  const isProRoute = proRoutes.some(under)
 
   if (isProRoute) {
     if (!user) {
@@ -131,7 +160,7 @@ export async function proxy(request) {
 
   // ── Roditeljski portal — uloga računa 'parent' ──────────────────
   // Ovo bira samo sučelje: podatke djeteta štite RLS i consent v2.
-  if (request.nextUrl.pathname.startsWith('/roditelji/')) {
+  if (under('/roditelji/')) {
     let target = null
     if (!isParentLinkingV2Enabled()) target = '/'
     else if (!user) target = '/prijava'
@@ -150,13 +179,13 @@ export async function proxy(request) {
   }
 
   // ── Admin pragovi — zahtijeva prijavu ──────────────────────────
-  if (request.nextUrl.pathname.startsWith('/admin-pragovi') && !user) {
+  if (under('/admin-pragovi') && !user) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
   // ── Auth rute — prijavljeni korisnici → /dashboard (poštuj ?redirect=) ─
   const authRoutes = ['/prijava', '/registracija']
-  if (authRoutes.includes(request.nextUrl.pathname) && user) {
+  if (authRoutes.some((route) => variants.includes(route)) && user) {
     const url = request.nextUrl.clone()
     const redirect = safeRedirect(request.nextUrl.searchParams.get('redirect'))
     url.pathname = '/auth/nastavi'
@@ -170,6 +199,6 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|auth/callback|api/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|auth/callback|api/).*)',
   ],
 }
