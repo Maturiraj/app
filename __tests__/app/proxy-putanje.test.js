@@ -16,7 +16,7 @@ vi.mock('@supabase/ssr', () => ({
   }),
 }))
 
-import { proxy } from '@/proxy'
+import { config, proxy } from '@/proxy'
 
 // URL sam razrješava neke zapise, pa se putanja ovdje zadaje izravno.
 function visit(pathname) {
@@ -64,5 +64,26 @@ describe('ujednačena provjera putanje', () => {
 
   it.each(['/', '/skripte', '/kalkulator', '/skripte/%C4%8D', '/obrazac%2520'])('javnu putanju %s ne dira', async (path) => {
     expect((await visit(path)).status).toBe(200)
+  })
+})
+
+describe('adrese s nastavkom slike', () => {
+  const runs = (path) => config.matcher.some((pattern) => new RegExp(`^${pattern}$`).test(path))
+  beforeEach(() => { session.user = null })
+
+  it.each(['/game/runner/abc.png', '/obitelj/poziv/abc.webp', '/%67ame/runner/abc.png'])('%s ostaje zaštićena', async (path) => {
+    expect(runs(path)).toBe(true)
+    expect((await visit(path)).status).toBe(307)
+  })
+
+  it('/roditelji/dijete/abc.png se ne otvara', async () => {
+    expect(runs('/roditelji/dijete/abc.png')).toBe(true)
+    expect((await visit('/roditelji/dijete/abc.png')).status).toBe(307)
+  })
+
+  it.each(['/discere/bio/2026_ljeto/q03.webp', '/h02-glagoljicka-mapa.jpg', '/icons/icon-192.png'])('javna slika %s ostaje javna', async (path) => {
+    const response = await visit(path)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('location')).toBeNull()
   })
 })

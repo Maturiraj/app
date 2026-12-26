@@ -42,6 +42,11 @@ export async function proxy(request) {
   if (!variants) return new NextResponse('Neispravna adresa.', { status: 400 })
   const under = (prefix) => variants.some((path) => path.startsWith(prefix))
 
+  // Javne slike preskaču ostatak proxyja. Dinamičke rute koje mogu dobiti segment
+  // nalik slici nisu slike, pa za njih vrijede ista pravila kao i inače.
+  const isImage = variants.every((path) => /\.(?:svg|png|jpg|jpeg|gif|webp)$/.test(path))
+  if (isImage && !['/game/', '/roditelji/', '/obitelj/'].some(under)) return NextResponse.next()
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -194,6 +199,6 @@ export async function proxy(request) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|auth/callback|api/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|auth/callback|api/).*)',
   ],
 }
