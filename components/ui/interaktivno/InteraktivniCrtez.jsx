@@ -211,8 +211,9 @@ export default function InteraktivniCrtez({ svg, children, opis = 'Crtež uz zad
   // ali samo ako tu nema crte ni drugog dijela: ništa se ne crta preko crteža.
   const dioNaTocki = (e) => {
     const pogoden = e.target.closest('[data-dio]')
-    // Ispuna pogođenog oblika, i naslijeđena s <g> ili izostavljena (crna). <line> je nema.
-    const obojen = pogoden && !e.target.hasAttribute('data-pogodak') && e.target.tagName !== 'line' &&
+    // Ispuna pogođenog oblika, i naslijeđena s <g> ili izostavljena (crna). <line> je nema,
+    // a pogođen natpis uvijek pobjeđuje.
+    const obojen = pogoden && !e.target.hasAttribute('data-pogodak') && !['line', 'text', 'tspan'].includes(e.target.tagName) &&
       getComputedStyle(e.target).fill !== 'none'
     if (pogoden && !obojen) return pogoden
     const el = okvir.current

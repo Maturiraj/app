@@ -184,6 +184,18 @@ describe('dodir u sredinu zatvorenog dijela', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
+  it.each(['text', 'tspan'])('pogođen natpis pobjeđuje manji zatvoreni dio ispod: %s', (ime) => {
+    const natpis = ime === 'text' ? '<text x="10" y="20">MMMMMM</text>' : '<text x="10" y="20"><tspan>MMMMMM</tspan></text>'
+    render(<InteraktivniCrtez svg={'<svg viewBox="0 0 400 300">' + g('k', 'Kvadrat', '<rect width="50" height="50" fill="none"/>', 'oznaka') + g('n', 'Natpis', natpis, 'oznaka') + '</svg>'} />)
+    const dio = (naziv) => screen.getByRole('button', { name: naziv })
+    const cilj = dio('Natpis').querySelector(ime)
+    mjere(document.querySelector('svg[role="group"]'), 200)
+    mjere(cilj, 60)
+    mjere(dio('Kvadrat').querySelector('[data-unutra]'), 50)
+    tapni(cilj, [dio('Kvadrat').querySelector('[data-unutra]')])
+    expect(odabran()).toBe('Odabrano: Natpis.')
+  })
+
   it.each([
     ['fill na elementu', '<rect width="110" height="70" fill="red"/>'],
     ['fill naslijeđen s g', '<g fill="red"><rect width="110" height="70"/></g>'],
