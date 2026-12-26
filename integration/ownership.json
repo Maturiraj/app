@@ -3,6 +3,7 @@
   "owners": {
     "administracija": {
       "identityPaths": [
+        "__tests__/administracija/izvoz-pragova.test.jsx",
         "app/admin-pragovi/AdminPragoviClient.js",
         "app/admin-pragovi/page.js",
         "app/admin/AdminOverview.module.css",
@@ -324,10 +325,17 @@
     },
     "dashboard": {
       "identityPaths": [
+        "__tests__/dashboard/danas.test.js",
+        "__tests__/dashboard/niz.test.js",
+        "__tests__/dashboard/streak.test.jsx",
         "app/dashboard/page.js",
         "components/dashboard/ProBlur.jsx",
         "components/widgets/DailyPojmovi.jsx",
-        "lib/dashboard/helpers.js"
+        "lib/dashboard/danas.js",
+        "lib/dashboard/helpers.js",
+        "lib/dashboard/ispiti.js",
+        "lib/dashboard/niz.js",
+        "lib/dashboard/teme.js"
       ],
       "mappings": [],
       "localOnly": {},
@@ -850,8 +858,14 @@
     },
     "kalkulator": {
       "identityPaths": [
+        "__tests__/kalkulator/bodovanje.test.js",
+        "__tests__/kalkulator/calculator-restore.test.jsx",
+        "__tests__/kalkulator/sucelje.test.jsx",
+        "app/kalkulator/Izracun.jsx",
         "app/kalkulator/KartaHrvatske.jsx",
+        "app/kalkulator/bodovanje.js",
         "app/kalkulator/page.js",
+        "app/kalkulator/poveznica.js",
         "lib/kalkulatorData.js"
       ],
       "mappings": [],
@@ -879,6 +893,12 @@
     },
     "medicinar": {
       "identityPaths": [
+        "__tests__/medicinar/ciljevi.test.jsx",
+        "__tests__/medicinar/medicinar-tour-lifecycle.test.jsx",
+        "__tests__/medicinar/nema-podataka.test.jsx",
+        "__tests__/medicinar/paywall-variant-lifecycle.test.jsx",
+        "__tests__/medicinar/spremnost-stranica.test.jsx",
+        "__tests__/medicinar/spremnost.test.jsx",
         "app/api/medicinar/briefing/generate/route.js",
         "app/medicinar/[studijId]/page.js",
         "components/medicinar/AIBriefingCard.js",
@@ -888,9 +908,11 @@
         "components/medicinar/MedicinarTour.js",
         "components/medicinar/PredmetProgressCard.js",
         "components/medicinar/PuttingRateCard.js",
-        "components/medicinar/SimulatorLauncher.js",
+        "components/medicinar/SimulatorLauncher.jsx",
         "components/medicinar/SimulatorResultsShare.js",
-        "components/medicinar/WeaknessHeatmap.js"
+        "components/medicinar/WeaknessHeatmap.js",
+        "components/medicinar/napredak.js",
+        "components/medicinar/spremnostZastavica.js"
       ],
       "mappings": [],
       "localOnly": {},
@@ -972,6 +994,15 @@
     },
     "pretplate": {
       "identityPaths": [
+        "__tests__/pretplate/bazaPretplata.js",
+        "__tests__/pretplate/cijene.test.jsx",
+        "__tests__/pretplate/druga-pretplata.test.js",
+        "__tests__/pretplate/loadPage.js",
+        "__tests__/pretplate/portal.test.jsx",
+        "__tests__/pretplate/probna-ponuda.test.jsx",
+        "__tests__/pretplate/spremnost.test.js",
+        "__tests__/pretplate/stanje-pretplate.test.js",
+        "__tests__/pretplate/stranica-pretplata.test.jsx",
         "__tests__/security/billing-fail-closed.test.js",
         "__tests__/security/billing-success-containment.test.js",
         "__tests__/security/billing-webhook-v2.test.js",
@@ -990,13 +1021,14 @@
         "components/shared/TrialPopup.jsx",
         "components/shared/UpgradePrompt.jsx",
         "hooks/useSubscription.js",
-        "hooks/useTrialState.js",
         "lib/ab/paywallVariant.js",
+        "lib/billing/checkoutGuard.js",
         "lib/billing/checkoutPlans.js",
         "lib/billing/fromMap.js",
         "lib/billing/getEffectiveTier.js",
         "lib/billing/initialBilling.js",
         "lib/billing/plans.js",
+        "lib/billing/provjeri-cijene.mjs",
         "lib/billing/requirePro.js",
         "lib/billing/subscriptions.js",
         "lib/entitlements.js",
@@ -1018,6 +1050,16 @@
     },
     "prijemni": {
       "identityPaths": [
+        "__tests__/prijemni/besplatni-kalkulator.test.jsx",
+        "__tests__/prijemni/compare-refresh.test.jsx",
+        "__tests__/prijemni/detail-skeleton-render.test.jsx",
+        "__tests__/prijemni/exit-intent-lifecycle.test.jsx",
+        "__tests__/prijemni/guest-push.test.js",
+        "__tests__/prijemni/max-reached-toast.test.jsx",
+        "__tests__/prijemni/mrtve-poveznice.test.js",
+        "__tests__/prijemni/prijemni-session-state.test.jsx",
+        "__tests__/prijemni/score-matcher-lifecycle.test.jsx",
+        "__tests__/prijemni/sluzbeno.test.jsx",
         "app/api/prijemni/compare-insight/route.js",
         "app/api/prijemni/compare-suggestions/route.js",
         "app/api/prijemni/guest-push/route.js",
@@ -1028,6 +1070,7 @@
         "app/prijemni/layout.js",
         "app/prijemni/opengraph-image.js",
         "app/prijemni/page.js",
+        "components/prijemni/BesplatniKalkulator.jsx",
         "components/prijemni/CompareDock.js",
         "components/prijemni/CompareInsight.js",
         "components/prijemni/ComparePageHandoff.js",
@@ -1045,7 +1088,6 @@
         "components/prijemni/PersonalizationBadge.js",
         "components/prijemni/PrijemniDetailView.jsx",
         "components/prijemni/PrijemniListView.jsx",
-        "components/prijemni/PrijemniOnboarding.tsx",
         "components/prijemni/PrijemniStudijiView.jsx",
         "components/prijemni/PushOptInCard.js",
         "components/prijemni/ScoreMatcherModal.jsx",
@@ -1065,6 +1107,7 @@
         "lib/prijemni/api.server.js",
         "lib/prijemni/compareSets.js",
         "lib/prijemni/compareStore.ts",
+        "lib/prijemni/guestPushInput.js",
         "lib/prijemni/guestSessionServer.js",
         "lib/prijemni/matcher.js",
         "lib/prijemni/medicinarMode.ts",
@@ -1073,7 +1116,9 @@
         "lib/prijemni/push.ts",
         "lib/prijemni/scores.js",
         "lib/prijemni/searchFilter.ts",
+        "lib/prijemni/sluzbeno.js",
         "lib/prijemni/urgency.ts",
+        "lib/prijemni/useCompareDeepLink.js",
         "lib/types/prijemni.js"
       ],
       "mappings": [],
@@ -1143,7 +1188,11 @@
     },
     "roditelji": {
       "identityPaths": [
+        "__tests__/roditelji/child-detail-lifecycle.test.jsx",
+        "__tests__/roditelji/nemaPodataka.test.jsx",
         "__tests__/roditelji/parentAdapter.test.js",
+        "__tests__/roditelji/parentRokovi.test.js",
+        "__tests__/roditelji/postavke.test.jsx",
         "__tests__/security/parent-consent-v2.test.js",
         "app/api/parent/child-dashboard/[childId]/route.js",
         "app/api/parent/children/route.js",
@@ -1165,7 +1214,7 @@
         "components/roditelji/shell/ParentNav.jsx",
         "components/roditelji/shell/ParentShell.jsx",
         "components/roditelji/ui/index.jsx",
-        "lib/roditelji/mockData.js",
+        "lib/roditelji/napredak.js",
         "lib/roditelji/parentAdapter.js",
         "lib/roditelji/parentAlerts.js",
         "lib/roditelji/parentContext.jsx",
