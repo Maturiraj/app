@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { NAV_PATHS } from "./navigation";
+import { isParentLinkingV2Enabled, isParentPortalEnabled } from "@/lib/config/featureFlags";
+import { NAV_PATHS, resolveNavRole } from "./navigation";
+import { useAccountRoles } from "./useAccountRoles";
 
 /**
  * NavUserChip — kompaktni indikator prijavljenog korisnika.
@@ -10,6 +12,7 @@ import { NAV_PATHS } from "./navigation";
  */
 export default function NavUserChip() {
   const { user, loading } = useAuth();
+  const { profileRole, accountRole } = useAccountRoles(user?.id, loading, isParentLinkingV2Enabled());
   if (loading || !user) return null;
 
   const name =
@@ -17,10 +20,11 @@ export default function NavUserChip() {
     user.email?.split("@")[0] ||
     "Račun";
   const initial = name[0]?.toUpperCase() || "?";
+  const parentView = isParentPortalEnabled() && resolveNavRole({ user, profileRole, accountRole }) === "parent";
 
   return (
     <Link
-      href={user.user_metadata?.role === "parent" ? NAV_PATHS.parent : NAV_PATHS.dashboard}
+      href={parentView ? NAV_PATHS.parent : NAV_PATHS.dashboard}
       aria-label={`Otvori pregled računa · ${name}`}
       style={{
         display: "flex",
