@@ -65,6 +65,12 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+const PRIVATE_PATHS = [
+  '/admin', '/admin-pragovi', '/api', '/auth', '/dashboard', '/racun', '/obitelj', '/odabir-uloge',
+  '/roditelji', '/plan-ucenja/dashboard', '/game', '/medicinar', '/login', '/prijava',
+  '/nova-lozinka', '/zaboravljena-lozinka', '/pro/success', '/uspjeh', '/test-sim',
+];
+
 const nextConfig = {
   // Expose fail-closed feature flags to client components (same names as
   // lib/config/featureFlags.js). Empty/missing stays disabled.
@@ -103,6 +109,11 @@ const nextConfig = {
         source: '/((?!discere/matematika$).*)',
         headers: [{ key: 'Content-Security-Policy', value: buildCSP(isDev) }],
       },
+      // Privatne stranice ne idu u tražilice.
+      ...PRIVATE_PATHS.map((path) => ({
+        source: `${path}/:rest*`,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
       // Non-CSP security headers everywhere.
       {
         source: '/(.*)',
