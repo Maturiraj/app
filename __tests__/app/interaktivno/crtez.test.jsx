@@ -3,6 +3,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
 import InteraktivniCrtez from '@/components/ui/interaktivno/InteraktivniCrtez'
 
 afterEach(cleanup)
@@ -60,5 +61,14 @@ describe('InteraktivniCrtez', () => {
     render(<InteraktivniCrtez><svg viewBox="0 0 10 10"><text transform="rotate(-90 1 1)">y</text></svg></InteraktivniCrtez>)
     fireEvent.click(screen.getByRole('button', { name: 'Povećaj' }))
     expect(platno().querySelector('text').getAttribute('transform')).toBe('rotate(-90 1 1)')
+  })
+
+  it('fokus prati oblik dijela, i u ugniježđenoj grupi, bez pravokutnika', () => {
+    render(<InteraktivniCrtez svg={'<svg viewBox="0 0 9 9"><g id="k" data-vrsta="oznaka" data-naziv="Kut"><g transform="translate(1 1)"><path d="M0 0L5 5"/></g></g></svg>'} />)
+    const obris = screen.getByRole('button', { name: 'Kut' }).querySelector('g > [data-pogodak]')
+    expect(obris.getAttribute('d')).toBe('M0 0L5 5')
+    const css = readFileSync('components/ui/interaktivno/InteraktivniCrtez.module.css', 'utf8')
+    expect(css).toMatch(/\[data-dio\]:focus-visible\)\s*\.pogodak\s*\{[^}]*stroke: var\(--crtez-odabir\)/)
+    expect(css).not.toMatch(/\[data-dio\]:focus-visible\)\s*\{[^}]*outline: 3px/)
   })
 })

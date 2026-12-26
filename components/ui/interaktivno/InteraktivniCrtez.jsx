@@ -7,6 +7,7 @@ import stil from './InteraktivniCrtez.module.css'
 
 const PRAG = 6
 const OBLICI = new Set(['path', 'line', 'polyline', 'polygon', 'rect', 'circle', 'ellipse'])
+const GEOMETRIJA = new Set('d x y x1 y1 x2 y2 cx cy r rx ry width height points transform'.split(' '))
 const uReact = (ime) => (ime.startsWith('data-') ? ime : ime.replace(/-(\w)/g, (_, c) => c.toUpperCase()))
 
 function iscrtaj(cvor, postavke, kljuc) {
@@ -18,18 +19,22 @@ function iscrtaj(cvor, postavke, kljuc) {
     if (ime === 'id') props.id = prefiks + v
     else props[uReact(ime)] = v.replace(/^url\(#(.+)\)$/, `url(#${prefiks}$1)`)
   }
-  let djeca = cvor.djeca.map((d, i) => iscrtaj(d, postavke, i))
   const { id, 'data-naziv': naziv, 'data-vrsta': vrsta } = cvor.atributi
+  // Unutar dijela svaki oblik, i u ugniježđenoj grupi, dobiva nevidljiv širi obris:
+  // za pogodak prstom i kao oznaku fokusa koja prati sam dio.
+  const uDijelu = Boolean(naziv) || (postavke.uDijelu && cvor.ime === 'g')
+  const djeca = cvor.djeca.map((d, i) => iscrtaj(d, { ...postavke, uDijelu }, i))
+  if (uDijelu) {
+    djeca.unshift(...cvor.djeca.filter((d) => OBLICI.has(d.ime)).map((d, i) => createElement(d.ime, {
+      ...Object.fromEntries(Object.entries(d.atributi).filter(([a]) => GEOMETRIJA.has(a))),
+      key: `pogodak-${i}`, className: stil.pogodak, 'data-pogodak': true, 'aria-hidden': true,
+    })))
+  }
   if (naziv) {
     Object.assign(props, {
       'data-dio': id, 'data-vrsta': vrsta, 'data-odabran': odabran === id || undefined,
       role: 'button', tabIndex: 0, 'aria-label': naziv, 'aria-pressed': odabran === id,
     })
-    // Nevidljiv širi obris, da se tanka crta može pogoditi prstom.
-    djeca = [...cvor.djeca.filter((d) => OBLICI.has(d.ime)).map((d, i) => createElement(d.ime, {
-      ...Object.fromEntries(Object.entries(d.atributi).filter(([a]) => /^(d|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|points|transform)$/.test(a))),
-      key: `pogodak-${i}`, className: stil.pogodak, 'aria-hidden': true,
-    })), ...djeca]
   }
   if (cvor.ime === 'svg') {
     const sirina = Number(cvor.atributi.width) || Number(cvor.atributi.viewBox?.trim().split(/[\s,]+/)[2]) || undefined
