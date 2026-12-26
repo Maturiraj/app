@@ -1,0 +1,10 @@
+const L=require('./lib.cjs');const S=process.env.S;const W=(p,t)=>p.waitForTimeout(t)
+const st=p=>p.evaluate(()=>{const q=document.querySelector('.mt-popover');if(!q)return null;const r=q.getBoundingClientRect();const g=[...q.querySelectorAll('button')].map(b=>{const k=b.getBoundingClientRect();const e=document.elementFromPoint(k.x+k.width/2,k.y+k.height/2);return b.innerText+(k.top>=0&&k.bottom<=innerHeight&&b.contains(e)?' ok':' BLOK '+Math.round(k.y)+' '+(e?.className||e?.tagName))});return {n:q.querySelector('.mt-title').innerText,y:[r.top,r.bottom].map(Math.round),x:[r.left,r.right].map(Math.round),dno:q.className.includes('dno'),g}})
+;(async()=>{const b=await L.chromium.launch();const J=[];for(const [w,h] of [[390,844],[360,640],[640,360],[320,568]])for(const u of ['free','pro'])J.push([w,h,u])
+const jedan=async([w,h,u])=>{const o=[];try{const p=await L.otvori(b,u);p.setDefaultTimeout(4000);await p.setViewportSize({width:w,height:h});await p.goto('http://localhost:3199/medicinar/mef_zg__medicina');await W(p,3500)
+for(let i=0;i<6;i++){const s=await st(p);if(!s)break;o.push(JSON.stringify(s));await p.screenshot({path:`${S}/m5/v-${w}x${h}-${u}-${i}.png`});await p.locator('.mt-popover .mt-btn').last().click();await W(p,1100)}
+o.push('kraj '+!(await p.locator('.mt-backdrop').count()))
+await p.evaluate(()=>localStorage.clear());await p.reload();await W(p,3500);await p.getByText('Preskoči',{exact:true}).last().click();await W(p,400);o.push('preskoci '+!(await p.locator('.mt-backdrop').count()))
+if(u==='free'&&w===390){await p.getByRole('button',{name:'Dodaj u svoje ciljeve'}).click();await W(p,1200);o.push((await p.locator('.mm-hero').innerText()).slice(0,40).replace(/\n+/g,' | '))}
+o.push('GR '+p.greske.join(';').slice(0,200));await p.context().close()}catch(e){o.push('PAD '+e.message.replace(/\x1b\[\d+m/g,'').slice(0,400))}console.log(`## ${w}x${h} ${u}\n`+o.join('\n'))}
+await Promise.all(J.slice(0,4).map(jedan));await Promise.all(J.slice(4).map(jedan));await b.close()})()

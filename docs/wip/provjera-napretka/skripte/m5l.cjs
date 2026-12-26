@@ -1,0 +1,1 @@
+const L=require('./lib.cjs');const S=process.env.S;(async()=>{const b=await L.chromium.launch();const p=await L.otvori(b,'pro');await p.goto('http://localhost:3199/dashboard');await p.waitForTimeout(4000);console.log((await p.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,900));console.log(p.greske.join(';').slice(0,300));await b.close()})()
