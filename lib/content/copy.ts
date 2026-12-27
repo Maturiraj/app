@@ -9,6 +9,8 @@
  *   - Koristiti getCopy(key, variant) helper
  */
 
+import { PLANS } from '@/lib/billing/plans'
+
 export type CopyVariant = 'a' | 'b'
 
 /**
@@ -43,7 +45,7 @@ export const COPY = {
     },
     no_pro_cta: {
       a: 'Nadogradi na Pro →',
-      b: 'Otključaj za 19,99€/mj →',
+      b: `Otključaj za ${PLANS.pro.priceLabel} →`,
     },
     login_cta: {
       a: 'Već imam račun — prijavi se',
