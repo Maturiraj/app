@@ -1,0 +1,40 @@
+namespace flags
+
+pub fn enabled(name: str, value: str) -> bool {
+    if value != "true" { return false }
+    match name {
+        "BILLING_CHECKOUT_ENABLED" | "BILLING_V2_ENABLED" |
+        "PARENT_PORTAL_ENABLED" | "PARENT_LINKING_V2_ENABLED" |
+        "AI_ENDPOINTS_ENABLED" | "AGENT_API_ENABLED" | "GAME_MODE_ENABLED" => true,
+        _ => false,
+    }
+}
+
+fn bit(on: bool) -> str {
+    if on { "1" } else { "0" }
+}
+
+// Fixed input order is documented in check.mjs. Never read deployment secrets.
+pub fn evaluate(values: Vec<str>) -> str {
+    if values.len() != 7 { return "000000" }
+    let checkout = enabled("BILLING_CHECKOUT_ENABLED", values[0]) && enabled("BILLING_V2_ENABLED", values[1])
+    let portal = enabled("PARENT_PORTAL_ENABLED", values[2])
+    let linking = portal && enabled("PARENT_LINKING_V2_ENABLED", values[3])
+    let ai = enabled("AI_ENDPOINTS_ENABLED", values[4])
+    let agent = ai && enabled("AGENT_API_ENABLED", values[5])
+    let game = enabled("GAME_MODE_ENABLED", values[6])
+    "${bit(checkout)}${bit(portal)}${bit(linking)}${bit(ai)}${bit(agent)}${bit(game)}"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let data = std.sys.Stdio.read_all_bytes(1048576)?.to_str()?
+    for row in data.lines() {
+        let cols = row.split("|")
+        let answer = evaluate(cols)
+        std.sys.Stdio.write_out("$answer\n")?
+    }
+}
+
+test "unknown flags disabled" {
+    assert(!enabled("UNKNOWN", "true"))
+}
