@@ -906,6 +906,7 @@
         "components/engleski-simulator/",
         "components/simulator/",
         "lib/data/engleski-simulator/",
+        "lib/data/hrv/secrets/",
         "lib/discere/",
         "lib/engleski-simulator/",
         "lib/exam-secrets/",
