@@ -81,7 +81,7 @@
   ],
   "modules": {
     "administracija": {
-      "baseCommit": "fae63ef81cf2005d7bb9de18b7eb5c20286a9c29",
+      "baseCommit": "05a39fde7a1526419c8310d8d9c4d480079356dd",
       "pathCommits": {},
       "deleted": []
     },
@@ -91,12 +91,12 @@
       "deleted": []
     },
     "ai-agenti": {
-      "baseCommit": "11b02d317d0e2973de293f53860678c57c8eca3c",
+      "baseCommit": "70347cea6920edb25aba45835ecb8a941f7aa8fb",
       "pathCommits": {},
       "deleted": []
     },
     "ai-profesor": {
-      "baseCommit": "90c9aa6fd0f4d265cc08f6ca76a908797a696203",
+      "baseCommit": "94f187023510d5f3a05caffe7eb4b445383be8ee",
       "pathCommits": {},
       "deleted": []
     },
@@ -113,102 +113,113 @@
       "deleted": []
     },
     "atlas": {
-      "baseCommit": "52450080702cd295f44c2c7978840904b3c0afaa",
+      "baseCommit": "9bc24b200c65cb80537827fc6d2f225b85e1edc2",
       "pathCommits": {},
       "deleted": []
     },
     "checklist": {
-      "baseCommit": "f9cd3b0ad1e93d5152bfc842a1b5e288ff331ab5",
+      "baseCommit": "a3b616eeb7af4480b510dbd983bdc81f80e9517f",
       "pathCommits": {},
       "deleted": []
     },
     "dashboard": {
-      "baseCommit": "232b8ecf4afb7bf631afc1c771740659fb43523b",
+      "baseCommit": "5cbf96e7eb20ab8f2860b92ce9cb6087dcfe60f9",
       "pathCommits": {},
       "deleted": []
     },
     "formule": {
-      "baseCommit": "0d61134162eecddc95fa6a2e09d941a025f5020b",
+      "baseCommit": "3379ea635fb0be23500f7d6cf73fc75c9b2d26b0",
       "pathCommits": {},
       "deleted": []
     },
     "game": {
       "baseCommit": "2f897861369056b938920b4447931fb9152a91aa",
-      "pathCommits": {},
+      "pathCommits": {
+        "lib/game-mode/blood/README.md": "169f6a446f66f1586c338e2b7616ca2051c45a7f",
+        "lib/game-mode/blood/check.cjs": "169f6a446f66f1586c338e2b7616ca2051c45a7f",
+        "lib/game-mode/blood/main.blood": "169f6a446f66f1586c338e2b7616ca2051c45a7f",
+        "lib/game-mode/blood/package.blood": "169f6a446f66f1586c338e2b7616ca2051c45a7f",
+        "lib/game-mode/blood/run.sh": "169f6a446f66f1586c338e2b7616ca2051c45a7f"
+      },
       "deleted": []
     },
     "ispiti": {
       "baseCommit": "79a71fa62304d454d725fb1341d997c831cbeac0",
-      "pathCommits": {},
+      "pathCommits": {
+        "lib/discere/blood/README.md": "7b5875e25b71b330f203fc33e418c71a3fc9d7e8",
+        "lib/discere/blood/differential.mjs": "7b5875e25b71b330f203fc33e418c71a3fc9d7e8",
+        "lib/discere/blood/grade_scale.blood": "7b5875e25b71b330f203fc33e418c71a3fc9d7e8",
+        "lib/discere/blood/run.sh": "7b5875e25b71b330f203fc33e418c71a3fc9d7e8"
+      },
       "deleted": []
     },
     "kalkulator": {
-      "baseCommit": "ae871661942a089573e3a1facfcbaeb0e7d4f9fc",
+      "baseCommit": "4c3a94188a597f6bdaf137929ba0e4d3019e9978",
       "pathCommits": {},
       "deleted": []
     },
     "maturiraj-eng-audio": {
-      "baseCommit": "d984ea6f5e75076fa774621be04609dcd6cfb49a",
+      "baseCommit": "afecac2c3af832d4a7ca598ddc91d2de339dfb34",
       "pathCommits": {},
       "deleted": []
     },
     "medicinar": {
-      "baseCommit": "26557187fae11e0c2c7ebcb1440818338280e6b2",
+      "baseCommit": "e04a0597d6864e91bb37d3d7162e798466681161",
       "pathCommits": {},
       "deleted": []
     },
     "naslovnica": {
-      "baseCommit": "1d5a93979cb5db4b8637ca4b574bae193c60c846",
+      "baseCommit": "a5fbb06d2a65677474470efa776bbc22c2431c27",
       "pathCommits": {},
       "deleted": []
     },
     "plan-ucenja": {
-      "baseCommit": "e936924d8e2ca1886cabe65e6964249f2feb6dda",
+      "baseCommit": "4434b4c2f91e3aaae6938226b250448675cb5866",
       "pathCommits": {},
       "deleted": []
     },
     "preloader": {
-      "baseCommit": "552be191044dae27743c66efccb6bbabd259ce18",
+      "baseCommit": "105a38f294f99d32b2c624e410b5414277590e02",
       "pathCommits": {},
       "deleted": []
     },
     "pretplate": {
-      "baseCommit": "6656ad1d498e3e86659216c06429b9533df39f60",
+      "baseCommit": "c5d9c4f89f5afcdaf6b9a429a01ca9ff612c33ae",
       "pathCommits": {},
       "deleted": []
     },
     "prijemni": {
-      "baseCommit": "e66639bbbb054ee65ed5a86b35dd72e9020e6ca1",
+      "baseCommit": "68dbb026c6bc10112516661c8e2da8eda41e53a5",
       "pathCommits": {},
       "deleted": []
     },
     "racuni": {
-      "baseCommit": "bee791d82b226a1d12f58abb951dae54697cb674",
+      "baseCommit": "733c133ea808cb09567c55ab2450994af71318ee",
       "pathCommits": {},
       "deleted": []
     },
     "roditelji": {
-      "baseCommit": "a69e6c6d8d2d58d8d056117d53271e0b17ed4d31",
+      "baseCommit": "3b1f9680ee04970d50349e14d35b0f7aba71dbf9",
       "pathCommits": {},
       "deleted": []
     },
     "sadrzaj": {
-      "baseCommit": "5a1129b1440601b2cd7940dfab90c03530007595",
+      "baseCommit": "457876be0eb98aa972c13484383d9855e2eea03a",
       "pathCommits": {},
       "deleted": []
     },
     "server": {
-      "baseCommit": "21e090906e3aa09d5d5f5d06072c86601c535e6b",
+      "baseCommit": "f3e0bb01e444100d0fc71b42e4367fe8c9f20d84",
       "pathCommits": {},
       "deleted": []
     },
     "skripte": {
-      "baseCommit": "c9deaaf93a232b0098bf8e8d700c55519e123779",
+      "baseCommit": "95877b819106d59e6ac9b80d73f0b36444a59d0e",
       "pathCommits": {},
       "deleted": []
     },
     "termini": {
-      "baseCommit": "bf0a5d0970588b7a8188da497ba5da9da35f0afa",
+      "baseCommit": "17cbaf1cfd55babbb5d0d10da62a49a021aa126a",
       "pathCommits": {},
       "deleted": []
     }

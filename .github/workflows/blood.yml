@@ -1,10 +1,10 @@
 name: Blood
 on:
   pull_request:
-    paths: ['integration/blood/**', 'lib/config/featureFlags.js', '.github/workflows/blood.yml', 'integration/ownership.json', 'integration/modules.lock.json']
+    paths: ['integration/blood/**', 'integration/blood-demo/**', 'scripts/integration/**', 'lib/config/featureFlags.js', '.github/workflows/blood.yml', 'integration/ownership.json', 'integration/modules.lock.json']
   push:
     branches: [main]
-    paths: ['integration/blood/**', 'lib/config/featureFlags.js', '.github/workflows/blood.yml', 'integration/ownership.json', 'integration/modules.lock.json']
+    paths: ['integration/blood/**', 'integration/blood-demo/**', 'scripts/integration/**', 'lib/config/featureFlags.js', '.github/workflows/blood.yml', 'integration/ownership.json', 'integration/modules.lock.json']
 permissions:
   contents: read
 jobs:
@@ -34,3 +34,9 @@ jobs:
           blood test
           blood build --release -o "$RUNNER_TEMP/flags"
           node check.mjs "$RUNNER_TEMP/flags"
+      - name: Sastavi zaključane module
+        run: node scripts/integration/sastavi.mjs
+      - name: Provjeri prenesene funkcije i ogledni ispit
+        run: |
+          python3 integration/blood/verify.py
+          python3 integration/blood-demo/demo.py
