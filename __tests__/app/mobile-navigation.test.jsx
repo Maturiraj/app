@@ -13,12 +13,15 @@ afterEach(cleanup)
 it('keeps guest destinations together and returns focus on Escape', () => {
   const view = render(<Nav sitewide noCountdown flags={{ parent: true }} />)
   const trigger = view.getByRole('button', { name: 'Otvori izbornik' })
+  const primary = view.getByRole('link', { name: 'Odaberi predmet' })
+  expect(primary.getAttribute('href')).toBe('/prijava?redirect=%2Fdiscere')
   fireEvent.click(trigger)
   const panel = document.getElementById(trigger.getAttribute('aria-controls'))
   for (const label of ['Učenje', 'Upisi', 'Alati', 'Roditelji', 'Račun']) {
     expect(within(panel).getByText(label)).toBeTruthy()
   }
-  expect(within(panel).getByText('Odaberi predmet').getAttribute('href')).toBe('/prijava?redirect=%2Fdiscere')
+  expect(panel.contains(primary)).toBe(false)
+  expect(within(panel).getByText('Skripte')).toBeTruthy()
   fireEvent.keyDown(document, { key: 'Escape' })
   expect(trigger.getAttribute('aria-expanded')).toBe('false')
   expect(document.activeElement).toBe(trigger)

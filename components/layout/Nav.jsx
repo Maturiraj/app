@@ -35,22 +35,6 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
   const role = resolveNavRole({ user, profileRole: current?.profileRole, accountRole });
   const parentLinking = Boolean(flags.parentLinking);
   const groups = getNavigation({ user, role, accountRole, flags, loading, planResolved, pathname, tier: userTier, isPaid, isPro });
-  const mobileOpen = openMenu === "mobile";
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
-  }, [mobileOpen]);
-
-  useEffect(() => {
-    if (!openMenu) return;
-    const mobile = window.matchMedia("(max-width: 860px)");
-    const close = () => setMenu(null);
-    mobile.addEventListener("change", close);
-    return () => mobile.removeEventListener("change", close);
-  }, [openMenu]);
 
   useEffect(() => {
     if (!userId) return undefined;
@@ -135,11 +119,25 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
           aria-controls={openMenu === menuId ? panelId : undefined}
           onClick={event => toggleMenu(event, menuId)}
         >
-          {group.label}
+          {menuId === "mobile" ? (
+            <>
+              <span className={styles.srOnly}>{openMenu === menuId ? "Zatvori" : "Otvori"} izbornik</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d={openMenu === menuId ? "M5 5l14 14M19 5L5 19" : "M3 5h18M3 12h18M3 19h18"} />
+              </svg>
+            </>
+          ) : group.label}
         </button>
         {openMenu === menuId && (
           <div id={panelId} className={styles.panel}>
-            {renderLinks(group)}
+            {group.groups
+              ? group.groups.map(section => (
+                  <div key={section.id}>
+                    <p className={styles.heading}>{section.label}</p>
+                    {renderLinks(section)}
+                  </div>
+                ))
+              : renderLinks(group)}
           </div>
         )}
       </div>
@@ -175,23 +173,11 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
   }
 
   const primary = getPrimaryDestination({ user, role, accountRole, flags });
-  const primaryAction = !loading && (onPlan && user ? (
-    <button type="button" className={styles.primary} onClick={() => { setMenu(null); onPlan(); }}>
-      Moj plan
-    </button>
-  ) : (
-    <Link href={primary.href} className={styles.primary} onClick={() => setMenu(null)}>
-      {primary.label}
-    </Link>
-  ));
-
 
   return (
     <>
       {!noCountdown && <HeroCountdown />}
-      <nav onBlur={event => {
-        if (mobileOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenu(null);
-      }} ref={navRef} className={`nav ${styles.bar}`} aria-label="Glavna navigacija">
+      <nav ref={navRef} className={`nav ${styles.bar}`} aria-label="Glavna navigacija">
         {onHome ? (
           <button className={styles.brand} type="button" onClick={onHome}>
             <img className={styles.logo} src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="136" height="32" />
@@ -212,31 +198,24 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
         </div>
 
         <div className={styles.mobile}>
-          <button
-            type="button"
-            className={styles.trigger}
-            aria-label={mobileOpen ? "Zatvori izbornik" : "Otvori izbornik"}
-            aria-expanded={mobileOpen}
-            aria-controls={mobileOpen ? "nav-mobile" : undefined}
-            onClick={event => toggleMenu(event, "mobile")}
-          >
-            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <path d={mobileOpen ? "M4 4L22 22M4 22L22 4" : "M2 5H24M2 13H24M2 21H24"} />
-            </svg>
-          </button>
-          {mobileOpen && (
-            <div className={styles.drawer} id="nav-mobile">
-              {primaryAction}
-              {groups.map(group => (
-                <details key={group.id} open={group.id === "learn"}>
-                  <summary>{group.label}</summary>
-                  {renderLinks(group)}
-                </details>
-              ))}
-            </div>
-          )}
+          {renderGroup({ groups }, "mobile", styles.group)}
         </div>
-        {primaryAction}
+
+        {!loading && (
+          onPlan && user ? (
+            <button type="button" className={styles.primary} onClick={onPlan}>Moj plan</button>
+          ) : (
+            <Link
+              href={primary.href}
+              className={styles.primary}
+              aria-label={primary.label}
+              onClick={() => setMenu(null)}
+            >
+              <span className={styles.primaryFull}>{primary.label}</span>
+              <span className={styles.primaryShort}>{primary.shortLabel}</span>
+            </Link>
+          )
+        )}
       </nav>
     </>
   );
