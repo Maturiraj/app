@@ -1,12 +1,8 @@
-# Lokalni ogledni ispit
 
-Za ovaj razvojni primjer potreban je Blood 0.0.30 s Clangom, Python 3.12 i sastavljena aplikacija. Iz korijena repozitorija pokrenuti
+## Spremanje pokušaja
 
-```sh
-node scripts/integration/sastavi.mjs
-python3 integration/blood-demo/demo.py --serve
-```
+Gumb **Spremi nacrt** čuva odabrane odgovore za isti preglednik. Predaja briše nacrt, bilježi pokušaj i otvara rezultat. Ponovni posjet nudi posljednji rezultat. Promjena iz stare kartice vraća HTTP 409. Prije nastavka ponovno otvori ispit.
 
-Otvoriti http://127.0.0.1:8085/ . Za automatsku provjeru izostaviti --serve. Test uključuje prikaz, 32 kombinacije točnih i preskočenih odgovora te pet neispravnih predaja.
+Lokalni Python poslužitelj povezuje Blood sa SQLiteom. Zadana baza je `~/.maturiraj-demo/exam.sqlite3`. Za privremenu bazu navedi `--db /putanja/do/ogled.sqlite3`. Baza sadrži identifikatore sesija, odabrane odgovore i vrijeme predaje. Rezultat se ponovno računa na temelju zadnjih odgovora i trenutačne ljestvice. Kolačić traje sedam dana. Brisanje kolačića prekida pristup prethodnim pokušajima, a lokalna baza ostaje do ručnog brisanja. Koristi samo sintetičke podatke. Osobe koje dijele profil preglednika dijele i pokušaje.
 
-Blood generira HTML i obrađuje odgovore. Ocjena i oznaka dolaze iz zaključane biblioteke modula ispiti. Python sastavlja izvršnu datoteku u privremenoj mapi i služi kao lokalni HTTP poslužitelj. Pitanja su sintetička. Ogledni ispit ne pristupa stvarnim korisnicima ili bazi i ne smije se koristiti kao javni ispitni poslužitelj.
+Pokreni `python3 integration/blood-demo/test_sessions.py` za provjeru izolacije sesija, nastavka nakon ponovnog pokretanja, istodobnih predaja i neispravnog unosa. Testovi koriste privremenu bazu.

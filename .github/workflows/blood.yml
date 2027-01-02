@@ -40,3 +40,4 @@ jobs:
         run: |
           python3 integration/blood/verify.py
           python3 integration/blood-demo/demo.py
+          python3 integration/blood-demo/test_sessions.py

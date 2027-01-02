@@ -3,18 +3,61 @@ namespace maturiraj
 fn page() -> str {
     """
 <!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Matematika · Maturiraj</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101620;color:#f6f7fa;font:17px/1.5 system-ui}main{max-width:760px;margin:auto;padding:32px 5% 72px}header{display:flex;justify-content:space-between;align-items:center;color:#75e3c2;font-weight:700}small{font-size:13px;font-weight:500;letter-spacing:.04em;color:#acbdd2}h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.045em;margin:40px 0 0}p{color:#bdcada;margin:6px 0 28px}fieldset{border:0;padding:0;min-width:0;margin:0 0 34px}legend{padding:0 0 14px;font-weight:600}b{color:#75e3c2;margin-right:10px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}label{cursor:pointer;background:#1a2535;border:1px solid #34445b;padding:12px;border-radius:12px;display:flex;align-items:center;gap:8px}input{accent-color:#74e4c2}label:has(:checked){background:#153d39;border-color:#74e4c2}button,a{font:inherit;display:inline-block;background:#75e3c2;color:#09241e;font-weight:700;padding:14px 24px;border:0;border-radius:12px;text-decoration:none;cursor:pointer}@media(max-width:540px){section{grid-template-columns:1fr 1fr}button,a{width:100%;text-align:center}}</style><main><header>Maturiraj<small>OGLEDNI ISPIT</small></header>
+*{box-sizing:border-box}body{margin:0;background:#101620;color:#f6f7fa;font:17px/1.5 system-ui}main{max-width:760px;margin:auto;padding:32px 5% 72px}header{display:flex;justify-content:space-between;align-items:center;color:#75e3c2;font-weight:700}small{font-size:13px;font-weight:500;letter-spacing:.04em;color:#acbdd2}h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.045em;margin:40px 0 0}p{color:#bdcada;margin:6px 0 28px}fieldset{border:0;padding:0;min-width:0;margin:0 0 34px}legend{padding:0 0 14px;font-weight:600}b{color:#75e3c2;margin-right:10px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}label{cursor:pointer;background:#1a2535;border:1px solid #34445b;padding:12px;border-radius:12px;display:flex;align-items:center;gap:8px}input{accent-color:#74e4c2}label:has(:checked){background:#153d39;border-color:#74e4c2}button,a{font:inherit;display:inline-block;background:#75e3c2;color:#09241e;font-weight:700;padding:14px 24px;border:0;border-radius:12px;text-decoration:none;cursor:pointer}@media(max-width:540px){section{grid-template-columns:1fr 1fr}button,a{margin-bottom:8px;width:100%;text-align:center}}</style><main><header>Maturiraj<small>OGLEDNI ISPIT</small></header>
 """
 }
 
-fn exam() -> str {
-    """
-<h1>Matematika</h1><p>Pet zadataka · Jedan odgovor po zadatku. Neodgovoreni zadaci nose nula bodova.</p><form method="post"><fieldset><legend><b>01</b>Koliko iznosi 15 % od 200?</legend><section><label><input type="radio" name="q0" value="A">15</label><label><input type="radio" name="q0" value="B">30</label><label><input type="radio" name="q0" value="C">45</label><label><input type="radio" name="q0" value="D">60</label></section></fieldset>
+fn exam() -> str needs { std.sys.Env } {
+    let html = """
+<h1>Matematika</h1><p>Pet zadataka · Jedan odgovor po zadatku. Neodgovoreni zadaci nose nula bodova.</p><form method="post" action="/"><fieldset><legend><b>01</b>Koliko iznosi 15 % od 200?</legend><section><label><input type="radio" name="q0" value="A">15</label><label><input type="radio" name="q0" value="B">30</label><label><input type="radio" name="q0" value="C">45</label><label><input type="radio" name="q0" value="D">60</label></section></fieldset>
 <fieldset><legend><b>02</b>Ako je 3x + 4 = 19, koliko je x?</legend><section><label><input type="radio" name="q1" value="A">3</label><label><input type="radio" name="q1" value="B">4</label><label><input type="radio" name="q1" value="C">5</label><label><input type="radio" name="q1" value="D">6</label></section></fieldset>
 <fieldset><legend><b>03</b>Koji je najmanji prost broj?</legend><section><label><input type="radio" name="q2" value="A">2</label><label><input type="radio" name="q2" value="B">3</label><label><input type="radio" name="q2" value="C">5</label><label><input type="radio" name="q2" value="D">7</label></section></fieldset>
 <fieldset><legend><b>04</b>Kolika je površina kvadrata stranice 6 cm?</legend><section><label><input type="radio" name="q3" value="A">12 cm²</label><label><input type="radio" name="q3" value="B">18 cm²</label><label><input type="radio" name="q3" value="C">24 cm²</label><label><input type="radio" name="q3" value="D">36 cm²</label></section></fieldset>
-<fieldset><legend><b>05</b>Koliko iznosi 2³ + 3²?</legend><section><label><input type="radio" name="q4" value="A">12</label><label><input type="radio" name="q4" value="B">15</label><label><input type="radio" name="q4" value="C">17</label><label><input type="radio" name="q4" value="D">25</label></section></fieldset><button>Predaj odgovore</button></form></main></html>
+<fieldset><legend><b>05</b>Koliko iznosi 2³ + 3²?</legend><section><label><input type="radio" name="q4" value="A">12</label><label><input type="radio" name="q4" value="B">15</label><label><input type="radio" name="q4" value="C">17</label><label><input type="radio" name="q4" value="D">25</label></section></fieldset><button>Predaj odgovore</button> <button formaction="/draft" formmethod="post">Spremi nacrt</button></form></main></html>
 """
+    let rendered = html
+    let draft = std.os.env("DRAFT") ?? ""
+    let seen = Vec.filled<bool>(5, false)
+    let valid = true
+    if !draft.is_empty() {
+        for field in draft.split("&") {
+            if field.len() != 4 || field.byte(0) != 113 || field.byte(2) != 61 {
+                valid = false
+                break
+            }
+            let idx = field.byte(1)
+            let choice = field.byte(3)
+            if idx < 48 || idx > 52 || choice < 65 || choice > 68 {
+                valid = false
+                break
+            }
+            let n = idx.to_u64() - 48
+            if seen[n] { valid = false; break }
+            seen[n] = true
+        }
+    }
+    if valid && !draft.is_empty() {
+        for field in draft.split("&") {
+            let idx = field.byte(1).to_u64() - 48
+            let choice = field.byte(3).to_u64()
+            let letter = if choice == 65 { "A" } else if choice == 66 { "B" } else if choice == 67 { "C" } else { "D" }
+            let needle = "name=\"q$idx\" value=\"$letter\""
+            rendered = rendered.replace(needle, "$needle checked")
+        }
+    }
+    let revision = std.os.env("REVISION") ?? ""
+    let revision_valid = revision.len() == 64
+    for i in 0..revision.len() {
+        let b = revision.byte(i)
+        if !((b >= 48 && b <= 57) || (b >= 97 && b <= 102)) { revision_valid = false }
+    }
+    let hidden = if revision_valid { "<input type='hidden' name='revision' value='$revision'>" } else { "" }
+    rendered = rendered.replace("<form method=\"post\" action=\"/\">", "<form method=\"post\" action=\"/\">$hidden")
+    let feedback = if (std.os.env("SAVED") ?? "") == "1" { "<p role='status'>Nacrt je spremljen.</p>" } else { "" }
+    let raw = std.os.env("ATTEMPTS") ?? ""
+    let count = if !raw.is_empty() { std.num.parse_u64(raw) ?? 0 } else { 0 }
+    let last = if count > 0 { "<a href='/result'>Posljednji rezultat</a>" } else { "" }
+    "<p>Prethodni pokušaji: $count</p>$last$feedback$rendered"
 }
 
 fn result(body: str) -> str {
