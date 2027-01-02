@@ -10,18 +10,18 @@ vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }))
 vi.mock('@/components/landing/HeroCountdown', () => ({ default: () => null }))
 afterEach(cleanup)
 
-it('keeps guest destinations together and returns focus on Escape', () => {
+it('shows the original icon links directly on desktop and in the mobile drawer', () => {
   const view = render(<Nav sitewide noCountdown flags={{ parent: true }} />)
   const trigger = view.getByRole('button', { name: 'Otvori izbornik' })
-  const primary = view.getByRole('link', { name: 'Odaberi predmet' })
-  expect(primary.getAttribute('href')).toBe('/prijava?redirect=%2Fdiscere')
   fireEvent.click(trigger)
   const panel = document.getElementById(trigger.getAttribute('aria-controls'))
-  for (const label of ['Učenje', 'Upisi', 'Alati', 'Roditelji', 'Račun']) {
-    expect(within(panel).getByText(label)).toBeTruthy()
+  for (const nav of [view.getByRole('navigation', { name: 'Glavna navigacija' }), panel]) {
+    const links = within(nav).getAllByRole('link')
+    expect(links.filter(a => a.classList.contains('nl')).slice(0, 9).map(a => a.textContent)).toEqual([
+      '📖 Skripte', '⭐ Discere', '📅 Plan učenja', '🏛 Prijemni', '🎯 Kalkulator', '📅 Termini', '📐 Formule', '✅ Checklist', '📊 Za roditelje'
+    ])
+    expect(within(nav).getByRole('link', {name: /Discere/}).getAttribute('href')).toBe('/prijava?redirect=%2Fdiscere')
   }
-  expect(panel.contains(primary)).toBe(false)
-  expect(within(panel).getByText('Skripte')).toBeTruthy()
   fireEvent.keyDown(document, { key: 'Escape' })
   expect(trigger.getAttribute('aria-expanded')).toBe('false')
   expect(document.activeElement).toBe(trigger)

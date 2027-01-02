@@ -9,6 +9,20 @@ import { createClient } from "@/lib/supabase/client";
 import { getNavigation, getPrimaryDestination, isWorkScreen, NAV_PATHS, resolveNavRole, signInPath } from "./navigation";
 import styles from "./Nav.module.css";
 
+// Visual order from the original navbar. Access and redirects still come from getNavigation.
+const shortcuts = [
+  [NAV_PATHS.dashboard, "🏠", "var(--text)", "Dashboard"],
+  ["/skripte", "📖", "var(--green)"],
+  [NAV_PATHS.start, "⭐", "var(--gold)", "Discere"],
+  ["/plan-ucenja", "📅", "var(--blue)"],
+  ["/prijemni", "🏛", "#fb923c"],
+  ["/kalkulator", "🎯", "var(--teal)"],
+  ["/termini", "📅", "#a78bfa"],
+  ["/formule", "📐", "var(--blue)"],
+  ["/checklist", "✅", "var(--green)"],
+  [NAV_PATHS.parent, "📊", "#c084fc"],
+];
+
 export default function Nav({ onHome, onPlan, noCountdown = false, sitewide = false, flags = {} }) {
   const pathname = usePathname() ?? NAV_PATHS.home;
   if (isWorkScreen(pathname) || (sitewide && pathname.startsWith("/roditelji/"))) return null;
@@ -26,6 +40,19 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
   const router = useRouter();
   const [roles, setRoles] = useState(null);
   const [menu, setMenu] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 20);
+    const media = window.matchMedia("(max-width: 1023px)");
+    const close = () => setMenu(null);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    media.addEventListener("change", close);
+    return () => {
+      window.removeEventListener("scroll", update);
+      media.removeEventListener("change", close);
+    };
+  }, []);
   const navRef = useRef(null);
   const triggerRef = useRef(null);
   const userId = user?.id;
@@ -107,116 +134,103 @@ function NavigationBar({ pathname, onHome, onPlan, noCountdown, flags }) {
     }
   }
 
-  function renderGroup(group, menuId, className) {
-    if (!group) return null;
-    const panelId = `nav-${menuId}`;
-    return (
-      <div className={className} key={menuId}>
-        <button
-          type="button"
-          className={styles.trigger}
-          aria-expanded={openMenu === menuId}
-          aria-controls={openMenu === menuId ? panelId : undefined}
-          onClick={event => toggleMenu(event, menuId)}
-        >
-          {menuId === "mobile" ? (
-            <>
-              <span className={styles.srOnly}>{openMenu === menuId ? "Zatvori" : "Otvori"} izbornik</span>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <path d={openMenu === menuId ? "M5 5l14 14M19 5L5 19" : "M3 5h18M3 12h18M3 19h18"} />
-              </svg>
-            </>
-          ) : group.label}
-        </button>
-        {openMenu === menuId && (
-          <div id={panelId} className={styles.panel}>
-            {group.groups
-              ? group.groups.map(section => (
-                  <div key={section.id}>
-                    <p className={styles.heading}>{section.label}</p>
-                    {renderLinks(section)}
-                  </div>
-                ))
-              : renderLinks(group)}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  function renderLinks(group) {
-    return (
-      <ul className={styles.list}>
-        {group.destinations.map(({ href, path, label, hint, reload, guestOnly }) => (
-          <li key={path}>
-            {reload ? (
-              <a className={styles.link} href={href} onClick={() => setMenu(null)}>{label}</a>
-            ) : (
-              <Link
-                className={styles.link}
-                href={href}
-                aria-label={hint ? `${label} · ${hint === "Prijava" ? "potrebna prijava" : `potreban paket ${hint}`}` : undefined}
-                aria-current={!hint && pathname === path ? "page" : undefined}
-                onClick={event => followDestination(event, guestOnly)}
-              >
-                {label}
-                {hint && <span className={styles.hint}>{hint}</span>}
-              </Link>
-            )}
-          </li>
-        ))}
-        {group.id === "account" && user && (
-          <li><button type="button" className={styles.link} onClick={logOut}>Odjava</button></li>
-        )}
-      </ul>
-    );
-  }
-
   const primary = getPrimaryDestination({ user, role, accountRole, flags });
+  const entries = groups.flatMap(group => group.destinations);
+  const links = shortcuts.map(([path, icon, color, title]) => {
+    const entry = entries.find(item => item.path === path);
+    if (!entry || (path === NAV_PATHS.dashboard && !user)) return null;
+    const label = title ?? entry.label;
+    return (
+      <Link key={path} className="nl" href={entry.href}
+        style={{ color, fontWeight: path === NAV_PATHS.dashboard ? 700 : 600 }}
+        aria-current={!entry.hint && pathname === path ? "page" : undefined}
+        aria-label={entry.hint ? `${label} · ${entry.hint === "Prijava" ? "potrebna prijava" : "potreban paket " + entry.hint}` : undefined}
+        onClick={() => setMenu(null)}>
+        <span aria-hidden="true">{icon}</span> {label}
+      </Link>
+    );
+  });
+  const other = entries.filter(entry => !["/prijava", "/pro"].includes(entry.path) &&
+    (!shortcuts.some(([path]) => path === entry.path) || (!user && entry.path === NAV_PATHS.dashboard)));
+  const login = entries.find(entry => entry.guestOnly);
+  const mobile = openMenu === "mobile";
+  const name = user?.user_metadata?.full_name?.split(" ")[0] || user?.email?.split("@")[0] || "Račun";
+  const brand = <><span className="nav-logo-dot" />maturiraj</>;
+  const prices = pathname === "/" ? "#cijene" : "/pro";
+  const close = () => setMenu(null);
+
+  function accountAction(size) {
+    const className = `btn bs btn-${size}`;
+    if (loading) return null;
+    if (login) return <Link className={className} href={login.href} onClick={event => followDestination(event, true)}>Prijava</Link>;
+    if (onPlan && user) return <button type="button" className={className} onClick={() => { close(); onPlan(); }}>Moj plan →</button>;
+    return <Link className={className} href={primary.href} onClick={close}>{primary.label}</Link>;
+  }
+
+  function moreLinks() {
+    return (
+      <>
+        {other.map(({ path, href, label, reload, hint }) => {
+          const Item = reload ? "a" : Link;
+          return <Item key={path} className="nl" href={href} onClick={close}>{label}{hint && ` · ${hint}`}</Item>;
+        })}
+        {user && <button className="nl" type="button" onClick={logOut}>Odjava</button>}
+      </>
+    );
+  }
 
   return (
     <>
       {!noCountdown && <HeroCountdown />}
-      <nav ref={navRef} className={`nav ${styles.bar}`} aria-label="Glavna navigacija">
-        {onHome ? (
-          <button className={styles.brand} type="button" onClick={onHome}>
-            <img className={styles.logo} src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="136" height="32" />
-          </button>
-        ) : (
-          <Link
-            href={NAV_PATHS.home}
-            className={styles.brand}
-            aria-current={pathname === NAV_PATHS.home ? "page" : undefined}
-            onClick={() => setMenu(null)}
-          >
-            <img className={styles.logo} src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="136" height="32" /><span className={styles.srOnly}> · Početna</span>
-          </Link>
-        )}
-
-        <div className={styles.desktop}>
-          {groups.map(group => renderGroup(group, `desktop-${group.id}`, styles.group))}
-        </div>
-
-        <div className={styles.mobile}>
-          {renderGroup({ groups }, "mobile", styles.group)}
-        </div>
-
-        {!loading && (
-          onPlan && user ? (
-            <button type="button" className={styles.primary} onClick={onPlan}>Moj plan</button>
+      <div ref={navRef} className={styles.root}>
+        <nav className={`nav${scrolled ? " scrolled" : ""}`} aria-label="Glavna navigacija">
+          {onHome ? (
+            <button type="button" className="nav-logo" onClick={() => { close(); onHome(); }}>{brand}</button>
+          ) : pathname === "/" ? (
+            <a href={NAV_PATHS.intro} className="nav-logo" aria-label="maturiraj · Pogledaj uvod">{brand}</a>
           ) : (
-            <Link
-              href={primary.href}
-              className={styles.primary}
-              aria-label={primary.label}
-              onClick={() => setMenu(null)}
-            >
-              <span className={styles.primaryFull}>{primary.label}</span>
-              <span className={styles.primaryShort}>{primary.shortLabel}</span>
-            </Link>
-          )
+            <Link href="/" className="nav-logo" onClick={close}>{brand}</Link>
+          )}
+          <div className="nav-links">
+            {links}
+            <Link href={prices} className="nl" style={{ color: "var(--gold)", fontWeight: 600 }} onClick={close}>💎 Cijene</Link>
+          </div>
+          <div className="nav-cta">
+            <button type="button" className={user ? styles.profile : "nl"}
+              aria-label={user ? `Račun · ${name}` : "Više opcija"} aria-expanded={openMenu === "more"}
+              aria-controls={openMenu === "more" ? "nav-more" : undefined}
+              onClick={event => toggleMenu(event, "more")}>
+              {user ? <><b>{name[0].toUpperCase()}</b><span>{name}</span> ▾</> : "•••"}
+            </button>
+            {openMenu === "more" && (
+              <div id="nav-more" className={styles.panel}>
+                {user && accountAction("sm")}
+                {moreLinks()}
+              </div>
+            )}
+            {login && <>{accountAction("sm")}<Link className="btn bp btn-sm" href={prices} onClick={close}>Isprobaj →</Link></>}
+          </div>
+          <button type="button" className={`nav-burger${mobile ? " open" : ""}`}
+            onClick={event => toggleMenu(event, "mobile")}
+            aria-label={mobile ? "Zatvori izbornik" : "Otvori izbornik"} aria-expanded={mobile}
+            aria-controls={mobile ? "nav-mobile" : undefined}>
+            <span /><span /><span />
+          </button>
+        </nav>
+        {mobile && (
+          <>
+            <div className="nav-overlay open" onClick={close} />
+            <nav id="nav-mobile" className="nav-drawer open" aria-label="Mobilni izbornik">
+              {links}
+              <div className="nav-drawer-cta">
+                <Link className="btn bp btn-md" href={prices} onClick={close}>💎 Cijene</Link>
+                {accountAction("md")}
+              </div>
+              {moreLinks()}
+            </nav>
+          </>
         )}
-      </nav>
+      </div>
     </>
   );
 }
